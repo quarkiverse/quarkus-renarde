@@ -15,7 +15,7 @@
     </dependency>
     <dependency>
         <groupId>io.quarkus</groupId>
-        <artifactId>quarkus-hibernate-orm-panache</artifactId>
+        <artifactId>quarkus-hibernate-orm</artifactId>
     </dependency>
     <dependency>
         <groupId>jakarta.persistence</groupId>
@@ -25,6 +25,11 @@
         <groupId>${project.groupId}</groupId>
         <artifactId>quarkus-renarde</artifactId>
         <version>${project.version}</version>
+    </dependency>
+    <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <scope>test</scope>
     </dependency>
   </dependencies>
 </project>
