@@ -10,9 +10,9 @@ import java.util.List;
 
 import org.hibernate.Hibernate;
 
+import io.quarkiverse.renarde.jpa.PersistenceUtil;
 import io.quarkiverse.renarde.transporter.InstanceResolver;
 import io.quarkiverse.renarde.transporter.ValueTransformer;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
@@ -20,7 +20,7 @@ import tools.jackson.core.JsonToken;
 public class TransporterUtil {
 
     public static void serialize(JsonGenerator gen, String name, java.util.Date value,
-            Class<? extends PanacheEntity> entityType,
+            Class<?> entityType,
             ValueTransformer transformer) {
         java.util.Date transformed = (java.util.Date) transformer.transform(entityType, name, value);
         if (transformed != null) {
@@ -32,7 +32,7 @@ public class TransporterUtil {
     }
 
     public static void serialize(JsonGenerator gen, String name, java.time.Instant value,
-            Class<? extends PanacheEntity> entityType,
+            Class<?> entityType,
             ValueTransformer transformer) {
         java.time.Instant transformed = (java.time.Instant) transformer.transform(entityType, name, value);
         if (transformed != null) {
@@ -43,7 +43,7 @@ public class TransporterUtil {
         }
     }
 
-    public static void serialize(JsonGenerator gen, String name, String value, Class<? extends PanacheEntity> entityType,
+    public static void serialize(JsonGenerator gen, String name, String value, Class<?> entityType,
             ValueTransformer transformer) {
         String transformed = (String) transformer.transform(entityType, name, value);
         if (transformed != null) {
@@ -51,12 +51,12 @@ public class TransporterUtil {
         }
     }
 
-    public static void serialize(JsonGenerator gen, String name, long value, Class<? extends PanacheEntity> entityType,
+    public static void serialize(JsonGenerator gen, String name, long value, Class<?> entityType,
             ValueTransformer transformer) {
         serialize(gen, name, (Long) value, entityType, transformer);
     }
 
-    public static void serialize(JsonGenerator gen, String name, Long value, Class<? extends PanacheEntity> entityType,
+    public static void serialize(JsonGenerator gen, String name, Long value, Class<?> entityType,
             ValueTransformer transformer) {
         Long transformed = (Long) transformer.transform(entityType, name, value);
         if (transformed != null) {
@@ -64,12 +64,12 @@ public class TransporterUtil {
         }
     }
 
-    public static void serialize(JsonGenerator gen, String name, int value, Class<? extends PanacheEntity> entityType,
+    public static void serialize(JsonGenerator gen, String name, int value, Class<?> entityType,
             ValueTransformer transformer) {
         serialize(gen, name, (Integer) value, entityType, transformer);
     }
 
-    public static void serialize(JsonGenerator gen, String name, Integer value, Class<? extends PanacheEntity> entityType,
+    public static void serialize(JsonGenerator gen, String name, Integer value, Class<?> entityType,
             ValueTransformer transformer) {
         Integer transformed = (Integer) transformer.transform(entityType, name, value);
         if (transformed != null) {
@@ -77,12 +77,12 @@ public class TransporterUtil {
         }
     }
 
-    public static void serialize(JsonGenerator gen, String name, boolean value, Class<? extends PanacheEntity> entityType,
+    public static void serialize(JsonGenerator gen, String name, boolean value, Class<?> entityType,
             ValueTransformer transformer) {
         serialize(gen, name, (Boolean) value, entityType, transformer);
     }
 
-    public static void serialize(JsonGenerator gen, String name, Boolean value, Class<? extends PanacheEntity> entityType,
+    public static void serialize(JsonGenerator gen, String name, Boolean value, Class<?> entityType,
             ValueTransformer transformer) {
         Boolean transformed = (Boolean) transformer.transform(entityType, name, value);
         if (transformed != null) {
@@ -90,7 +90,7 @@ public class TransporterUtil {
         }
     }
 
-    public static void serialize(JsonGenerator gen, String name, Blob value, Class<? extends PanacheEntity> entityType,
+    public static void serialize(JsonGenerator gen, String name, Blob value, Class<?> entityType,
             ValueTransformer transformer) {
         Blob transformed = (Blob) transformer.transform(entityType, name, value);
         if (transformed != null) {
@@ -102,7 +102,7 @@ public class TransporterUtil {
         }
     }
 
-    public static void serialize(JsonGenerator gen, String name, Enum<?> value, Class<? extends PanacheEntity> entityType,
+    public static void serialize(JsonGenerator gen, String name, Enum<?> value, Class<?> entityType,
             ValueTransformer transformer) {
         Enum<?> transformed = (Enum<?>) transformer.transform(entityType, name, value);
         if (transformed != null) {
@@ -110,22 +110,22 @@ public class TransporterUtil {
         }
     }
 
-    public static void serialize(JsonGenerator gen, String name, List<? extends PanacheEntity> value,
-            Class<? extends PanacheEntity> entityType, ValueTransformer transformer) {
-        List<? extends PanacheEntity> transformed = (List<? extends PanacheEntity>) transformer.transform(entityType, name,
+    public static void serialize(JsonGenerator gen, String name, List<?> value,
+            Class<?> entityType, ValueTransformer transformer) {
+        List<?> transformed = (List<?>) transformer.transform(entityType, name,
                 value);
         if (transformed != null) {
             gen.writeArrayPropertyStart(name);
-            for (PanacheEntity entity : transformed) {
+            for (Object entity : transformed) {
                 writeObjectReference(gen, entity);
             }
             gen.writeEndArray();
         }
     }
 
-    public static void serialize(JsonGenerator gen, String name, PanacheEntity value, Class<? extends PanacheEntity> entityType,
+    public static void serializeRelation(JsonGenerator gen, String name, Object value, Class<?> entityType,
             ValueTransformer transformer) {
-        PanacheEntity transformed = (PanacheEntity) transformer.transform(entityType, name, value);
+        Object transformed = transformer.transform(entityType, name, value);
         if (transformed != null) {
             writeObjectReference(gen, name, transformed);
         }
@@ -188,39 +188,39 @@ public class TransporterUtil {
         return value != null ? Hibernate.getLobHelper().createBlob(value) : null;
     }
 
-    public static List<? extends PanacheEntity> deserializeMultiRelation(JsonParser p, InstanceResolver resolver) {
+    public static List<?> deserializeMultiRelation(JsonParser p, InstanceResolver resolver) {
         if (p.nextToken() != JsonToken.START_ARRAY) {
             throw new AssertionError("Expected start of array");
         }
-        List<PanacheEntity> ret = new ArrayList<>();
+        List<Object> ret = new ArrayList<>();
         while (p.nextToken() != JsonToken.END_ARRAY) {
             ret.add(resolver.resolveReference(p, true));
         }
         return ret;
     }
 
-    public static PanacheEntity deserializeRelation(JsonParser p, InstanceResolver resolver) {
+    public static Object deserializeRelation(JsonParser p, InstanceResolver resolver) {
         return resolver.resolveReference(p);
     }
 
-    private static void writeObjectReference(JsonGenerator gen, String name, PanacheEntity entity) {
+    private static void writeObjectReference(JsonGenerator gen, String name, Object entity) {
         if (entity == null) {
             gen.writeNullProperty(name);
         } else {
             gen.writeObjectPropertyStart(name);
-            gen.writeNumberProperty("id", entity.id);
-            gen.writeStringProperty("_type", entity.getClass().getName());
+            gen.writeNumberProperty("id", ((Number) PersistenceUtil.getIdentifier(entity)).longValue());
+            gen.writeStringProperty("_type", Hibernate.getClass(entity).getName());
             gen.writeEndObject();
         }
     }
 
-    private static void writeObjectReference(JsonGenerator gen, PanacheEntity entity) {
+    private static void writeObjectReference(JsonGenerator gen, Object entity) {
         if (entity == null) {
             gen.writeNull();
         } else {
             gen.writeStartObject();
-            gen.writeNumberProperty("id", entity.id);
-            gen.writeStringProperty("_type", entity.getClass().getName());
+            gen.writeNumberProperty("id", ((Number) PersistenceUtil.getIdentifier(entity)).longValue());
+            gen.writeStringProperty("_type", Hibernate.getClass(entity).getName());
             gen.writeEndObject();
         }
     }

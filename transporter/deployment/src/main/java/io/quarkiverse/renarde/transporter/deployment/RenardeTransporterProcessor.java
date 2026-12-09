@@ -48,8 +48,6 @@ import io.quarkus.gizmo.SignatureBuilder;
 import io.quarkus.gizmo.Switch.StringSwitch;
 import io.quarkus.gizmo.Type;
 import io.quarkus.gizmo.WhileLoop;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import io.quarkus.panache.common.deployment.EntityModel;
 import io.quarkus.panache.hibernate.common.deployment.HibernateMetamodelForFieldAccessBuildItem;
 import tools.jackson.core.JsonGenerator;
@@ -189,7 +187,7 @@ public class RenardeTransporterProcessor {
                 typeSwitch.defaultCase(t -> throwAssertionError(t, "Unknown entity model"));
             }
             // FIXME: signature?
-            try (MethodCreator m = c.getMethodCreator("instantiate", PanacheEntityBase.class, String.class)
+            try (MethodCreator m = c.getMethodCreator("instantiate", Object.class, String.class)
                     .setModifiers(Modifier.PUBLIC)) {
                 StringSwitch typeSwitch = m.stringSwitch(m.getMethodParam(0));
                 for (EntityModel entityModel : entityModels) {
@@ -290,7 +288,8 @@ public class RenardeTransporterProcessor {
                             // this is never owning
                             continue NEXT_FIELD;
                         case Relation:
-                            serializeParamType = PanacheEntity.class.getName();
+                            serializeParamType = Object.class.getName();
+                            methodName = "serializeRelation";
                             break;
                         default:
                             throw new RuntimeException("Unknown field type: " + modelField);
@@ -526,7 +525,7 @@ public class RenardeTransporterProcessor {
                                     break;
                                 case Relation:
                                     methodName = "deserializeRelation";
-                                    returnDescriptor = "L" + PanacheEntity.class.getName().replace('.', '/') + ";";
+                                    returnDescriptor = "L" + Object.class.getName().replace('.', '/') + ";";
                                     needsCast = true;
                                     additionalParameterValue = t.readInstanceField(
                                             FieldDescriptor.of(className, "resolver", InstanceResolver.class),

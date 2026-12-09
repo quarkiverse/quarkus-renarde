@@ -1096,7 +1096,6 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import io.quarkiverse.renarde.transporter.DatabaseTransporter;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import io.quarkus.logging.Log;
 import io.quarkus.runtime.LaunchMode;
 import io.quarkus.runtime.StartupEvent;
@@ -1151,15 +1150,15 @@ public class Startup {
             TalkType.deleteAll();
             TemporarySlot.deleteAll();
             Track.deleteAll();
-            Map<Class<?>,List<? extends PanacheEntityBase>> entities = DatabaseTransporter.importEntities(json);
+            Map<Class<?>,List<?>> entities = DatabaseTransporter.importEntities(json);
             // Load the entities in the proper order: relation targets before relation owners
-            for (Class<? extends PanacheEntityBase> entityType : DatabaseTransporter.sortedEntityTypes()) {
-              List<? extends PanacheEntityBase> list = entities.get(entityType);
+            for (Class<?> entityType : DatabaseTransporter.sortedEntityTypes()) {
+              List<?> list = entities.get(entityType);
               if(list != null) {
-                for (PanacheEntityBase entity : list) {
+                for (Object entity : list) {
                   // remove the ID, to get a fresh entity
                   ((PanacheEntity)entity).id = null;
-                  entity.persist();
+                  ((PanacheEntity)entity).persist();
                 }
               }
             }
@@ -1172,6 +1171,10 @@ public class Startup {
   }
 }
 ----
+
+NOTE: The Database Transporter works with entities of both Hibernate ORM with Panache and Quarkus Data: it only
+needs them to be Hibernate ORM entities. The example above uses `PanacheEntity`, but with Quarkus Data you would use
+`ManagedEntity` (or a repository) to reset the `id` and persist the entities.
 
 And voilà! Your data is trivally transported from one server to another, using JSON, in a format
 you don't care about ♥.
