@@ -28,7 +28,6 @@ import com.jayway.jsonpath.PathNotFoundException;
 
 import io.quarkiverse.renarde.transporter.DatabaseTransporter;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import io.quarkus.test.QuarkusExtensionTest;
 import io.quarkus.test.common.http.TestHTTPResource;
 
@@ -65,7 +64,7 @@ public class TransporterTest {
         Assertions.assertEquals(2, (Integer) ctx.read(USERS + "[1].id"));
         Assertions.assertEquals("b", ctx.read(USERS + "[1].name"));
 
-        Map<Class<?>, List<? extends PanacheEntityBase>> imported = DatabaseTransporter.importEntities(export);
+        Map<Class<?>, List<?>> imported = DatabaseTransporter.importEntities(export);
 
         @SuppressWarnings("unchecked")
         List<Order> importedOrders = (List<Order>) imported.get(Order.class);
@@ -120,7 +119,7 @@ public class TransporterTest {
         Assertions.assertEquals(1, (Integer) ctx.read(USERS + "[1].many[0].id"));
         Assertions.assertEquals(Order.class.getName(), ctx.read(USERS + "[1].many[0]._type"));
 
-        Map<Class<?>, List<? extends PanacheEntityBase>> imported = DatabaseTransporter.importEntities(export);
+        Map<Class<?>, List<?>> imported = DatabaseTransporter.importEntities(export);
 
         @SuppressWarnings("unchecked")
         List<Order> importedOrders = (List<Order>) imported.get(Order.class);

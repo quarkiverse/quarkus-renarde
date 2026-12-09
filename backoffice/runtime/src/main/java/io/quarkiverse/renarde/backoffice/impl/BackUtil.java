@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import jakarta.persistence.EntityManagerFactory;
 import jakarta.ws.rs.core.Response;
 
 import org.hibernate.Hibernate;
@@ -27,15 +26,14 @@ import org.jboss.resteasy.reactive.common.util.types.TypeSignatureParser;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import io.quarkiverse.renarde.jpa.NamedBlob;
+import io.quarkiverse.renarde.jpa.PersistenceUtil;
 import io.quarkiverse.renarde.util.FileUtils;
 import io.quarkiverse.renarde.util.JavaExtensions;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.ArcContainer;
 import io.quarkus.hibernate.orm.PersistenceUnit;
-import io.quarkus.hibernate.orm.runtime.JPAConfig;
 import io.quarkus.hibernate.orm.runtime.PersistenceUnitUtil;
 import io.quarkus.qute.TemplateData;
-import io.smallrye.mutiny.tuples.Tuple2;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -187,7 +185,7 @@ public class BackUtil {
     public static Map<String, String> entityPossibleValues(List<?> list) {
         Map<String, String> ret = new TreeMap<>();
         for (Object entity : list) {
-            ret.put(String.valueOf(id(entity)), entity.toString());
+            ret.put(String.valueOf(PersistenceUtil.getIdentifier(entity)), entity.toString());
         }
         return ret;
     }
@@ -195,18 +193,13 @@ public class BackUtil {
     public static List<String> entityCurrentValues(List<?> list) {
         List<String> ret = new ArrayList<>(list.size());
         for (Object entity : list) {
-            ret.add(String.valueOf(id(entity)));
+            ret.add(String.valueOf(PersistenceUtil.getIdentifier(entity)));
         }
         return ret;
     }
 
     //
     // Persistence operations, using plain Hibernate ORM so they work for any kind of entity (Panache or Quarkus Data)
-
-    private static Object id(Object entity) {
-        Class<?> entityClass = Hibernate.getClass(entity);
-        return persistenceUnit(entityClass).emf().getPersistenceUnitUtil().getIdentifier(entity);
-    }
 
     public static List<?> listAll(Class<?> entityClass) {
         return session(entityClass).createSelectionQuery("FROM " + entityName(entityClass), entityClass).getResultList();
@@ -225,36 +218,16 @@ public class BackUtil {
     }
 
     private static String entityName(Class<?> entityClass) {
-        return persistenceUnit(entityClass).emf().getMetamodel().entity(entityClass).getName();
+        return PersistenceUtil.persistenceUnit(entityClass).emf().getMetamodel().entity(entityClass).getName();
     }
 
     private static Session session(Class<?> entityClass) {
-        String name = persistenceUnit(entityClass).name();
+        String name = PersistenceUtil.persistenceUnit(entityClass).name();
         ArcContainer arc = Arc.container();
         if (PersistenceUnitUtil.isDefaultPersistenceUnit(name)) {
             return arc.instance(Session.class).get();
         }
         return arc.instance(Session.class, new PersistenceUnit.PersistenceUnitLiteral(name)).get();
-    }
-
-    private record PersistenceUnitInfo(String name, EntityManagerFactory emf) {
-    }
-
-    /**
-     * Finds the persistence unit in which this entity is mapped.
-     */
-    private static PersistenceUnitInfo persistenceUnit(Class<?> entityClass) {
-        List<Tuple2<String, EntityManagerFactory>> factories = Arc.container().instance(JPAConfig.class).get()
-                .getEntityManagerFactories();
-        for (Tuple2<String, EntityManagerFactory> factory : factories) {
-            try {
-                factory.getItem2().getMetamodel().entity(entityClass);
-                return new PersistenceUnitInfo(factory.getItem1(), factory.getItem2());
-            } catch (IllegalArgumentException e) {
-                // not mapped in this persistence unit
-            }
-        }
-        throw new IllegalStateException("Entity " + entityClass.getName() + " is not mapped in any persistence unit");
     }
 
     public static boolean isSet(String value) {
