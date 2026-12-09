@@ -204,6 +204,10 @@ public class MySecuritySetup implements RenardeUserProvider {
 }
 ----
 
+NOTE: These examples use Hibernate ORM with Panache, with finder methods on the entity. Nothing in Renarde's security
+requires Panache: with Quarkus Data, your `User` can extend `ManagedEntity` and declare its finders on a nested repository,
+which you inject in your `RenardeUserProvider`.
+
 With this, Renarde will make sure that we produce a `user` named bean containing the current user if there is a
 logged-in user. You can then use it in your views with `inject:user` or by injecting it in
 your endpoints.

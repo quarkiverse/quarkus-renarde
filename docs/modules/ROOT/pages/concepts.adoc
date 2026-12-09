@@ -7,10 +7,13 @@ include::./includes/attributes.adoc[]
 == Models
 
 By convention, you can place your model classes in the `model` package, but anywhere else works just as well.
-We recommend using {quarkus-guides-url}/hibernate-orm-panache[Hibernate ORM with Panache].
-Here's an example entity for our sample Todo application:
+Renarde works with both {quarkus-guides-url}/hibernate-orm-panache[Hibernate ORM with Panache] and
+{quarkus-guides-url}/quarkus-data-hibernate[Quarkus Data]. A Quarkus application cannot use both at the same time, so pick the
+one you prefer (see the {quarkus-guides-url}/panache-quarkusdata-migration[migration guide] if you want to move from one to
+the other). Here's an example entity for our sample Todo application:
 
-[source,java]
+[source,java,role="primary asciidoc-tabs-target-sync-panache"]
+.Hibernate ORM with Panache
 ----
 package model;
 
@@ -39,6 +42,43 @@ public class Todo extends PanacheEntity {
     }
 }
 ----
+
+[source,java,role="secondary asciidoc-tabs-target-sync-quarkus-data"]
+.Quarkus Data
+----
+package model;
+
+import java.util.Date;
+import java.util.List;
+
+import jakarta.data.repository.Query;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToOne;
+
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
+
+@Entity
+public class Todo extends ManagedEntity {
+
+    @ManyToOne
+    public User owner;
+
+    public String task;
+
+    public boolean done;
+
+    public Date doneDate;
+
+    public interface Repo extends ManagedRepository<Todo> {
+        @Query("where owner = :owner order by id")
+        List<Todo> findByOwner(User owner);
+    }
+}
+----
+
+NOTE: Quarkus Data generates your repositories with an annotation processor, so you have to configure it in your build,
+as explained in the {quarkus-guides-url}/quarkus-data-hibernate[Quarkus Data guide].
 
 [#controllers]
 == Controllers
@@ -124,6 +164,10 @@ public class Todos extends Controller {
     }
 }
 ----
+
+NOTE: This controller uses the Panache API. With Quarkus Data, `todo.persist()` and `todo.delete()` work the same, but
+the static methods are available on the entity's repository, which you inject:
+`@Inject Todo.Repo todoRepo;` then `todoRepo.listAll()` and `todoRepo.findById(id)`.
 
 === Methods
 
