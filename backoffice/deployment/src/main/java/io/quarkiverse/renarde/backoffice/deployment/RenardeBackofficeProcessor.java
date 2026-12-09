@@ -260,7 +260,8 @@ public class RenardeBackofficeProcessor {
                 // instance = template.data("entities", entities);
                 // return instance;
 
-                ResultHandle entities = m.invokeStaticMethod(MethodDescriptor.ofMethod(BackUtil.class, "listAll", List.class, Class.class),
+                ResultHandle entities = m.invokeStaticMethod(
+                        MethodDescriptor.ofMethod(BackUtil.class, "listAll", List.class, Class.class),
                         m.loadClass(entityClassName));
                 if (implementsInterface(entityClass, index, DOTNAME_COMPARABLE)) {
                     m.invokeStaticMethod(MethodDescriptor.ofMethod(Collections.class, "sort", void.class, List.class),

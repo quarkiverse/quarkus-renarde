@@ -22,7 +22,6 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.ws.rs.core.Response;
 
 import org.hibernate.Hibernate;
-import org.hibernate.Hibernate;
 import org.hibernate.Session;
 import org.jboss.resteasy.reactive.common.util.types.TypeSignatureParser;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
