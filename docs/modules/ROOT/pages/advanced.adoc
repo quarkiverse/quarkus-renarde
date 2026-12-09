@@ -881,6 +881,8 @@ You must import the optional `quarkus-renarde-backoffice` module.
 </dependency>
 ----
 
+NOTE: The backoffice works with entities of both Hibernate ORM with Panache and Quarkus Data.
+
 Now, you can opt-in to specify which of your entities will be exposed via the generated backoffice by
 implementing the `BackofficeController<X>` type for each entity type `X` to expose:
 
@@ -942,10 +944,10 @@ The generated forms and controllers support the following attribute types:
 |`boolean,Boolean`
 |Checkbox
 
-|`byte,short,int,Integer,long,Long,double,float`
+|`byte,Byte,short,Short,int,Integer,long,Long,float,Float,double,Double`
 |Number input
 
-|`char`
+|`char,Character`
 |Text field of length 1
 
 |`String` with `@Column(length > 255)`, or `@Length(max > 255)` or `@Size(max > 255)` or `@JdbcTypeCode(Types.LONGVARCHAR)` or `@Lob`
@@ -1003,6 +1005,9 @@ you can serialise and deserialise them to JSON trivially using the Database Tran
 This way, you can easily expose some or all of your data from your production or test instances, such
 that DEV instances will automatically pick it up and seed their DEV database, which makes for much simpler
 development set-up, with useful data.
+
+The Database Transporter works with entities of both Hibernate ORM with Panache and Quarkus Data, and supports
+the same attribute types and relations as the Backoffice (see the table in the Backoffice section).
 
 You must import the optional `quarkus-renarde-transporter` module.
 
