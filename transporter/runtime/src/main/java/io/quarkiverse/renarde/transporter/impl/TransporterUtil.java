@@ -8,9 +8,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.Hibernate;
+
 import io.quarkiverse.renarde.transporter.InstanceResolver;
 import io.quarkiverse.renarde.transporter.ValueTransformer;
-import io.quarkus.hibernate.orm.panache.Panache;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.core.JsonParser;
@@ -184,7 +185,7 @@ public class TransporterUtil {
     public static Blob deserializeBlob(JsonParser p) {
         p.nextToken();
         byte[] value = p.getBinaryValue();
-        return value != null ? Panache.getSession().getLobHelper().createBlob(value) : null;
+        return value != null ? Hibernate.getLobHelper().createBlob(value) : null;
     }
 
     public static List<? extends PanacheEntity> deserializeMultiRelation(JsonParser p, InstanceResolver resolver) {

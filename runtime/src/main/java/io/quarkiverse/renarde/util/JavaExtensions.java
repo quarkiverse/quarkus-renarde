@@ -171,7 +171,7 @@ public class JavaExtensions {
             if (blob == null || blob.length() == 0) {
                 return null;
             }
-            return FileUtils.getMimeType("", blob.getBytes(0l, (int) blob.length()));
+            return FileUtils.getMimeType("", blob.getBytes(1L, (int) blob.length()));
         } catch (SQLException e) {
             return null;
         }
