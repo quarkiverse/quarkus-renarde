@@ -39,6 +39,11 @@ jobs:
             echo "::error::Could not read next-version from .github/project.yml"
             exit 1
           fi
+          # The milestone is interpolated in a jq filter below, make sure it is a plain version
+          if ! [[ "$milestone" =~ ^[0-9A-Za-z][0-9A-Za-z._-]*$ ]]; then
+            echo "::error::Unexpected next-version value in .github/project.yml"
+            exit 1
+          fi
           # Only use the milestone if it exists and is open
           exists=$(gh api "repos/$GH_REPO/milestones?state=open&per_page=100" --paginate \
             --jq ".[] | select(.title == \"$milestone\") | .title")
