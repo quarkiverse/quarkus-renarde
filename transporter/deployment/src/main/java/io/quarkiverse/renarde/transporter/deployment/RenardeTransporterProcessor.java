@@ -444,8 +444,17 @@ public class RenardeTransporterProcessor {
                             switch (modelField.type) {
                                 case Text:
                                 case LargeText:
-                                    methodName = modelField.entityField.descriptor.equals("C") ? "deserializeChar"
-                                            : "deserializeText";
+                                    switch (modelField.entityField.descriptor) {
+                                        case "C":
+                                            methodName = "deserializeChar";
+                                            break;
+                                        case "Ljava/lang/Character;":
+                                            methodName = "deserializeBoxedCharacter";
+                                            break;
+                                        default:
+                                            methodName = "deserializeText";
+                                            break;
+                                    }
                                     break;
                                 case Date:
                                     methodName = "deserializeLocalDate";

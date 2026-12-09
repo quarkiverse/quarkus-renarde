@@ -98,8 +98,16 @@ public class BackUtil {
         return isSet(value) ? Byte.valueOf(value) : 0;
     }
 
+    public static Byte byteWrapperField(String value) {
+        return isSet(value) ? Byte.valueOf(value) : null;
+    }
+
     public static short shortField(String value) {
         return isSet(value) ? Short.valueOf(value) : 0;
+    }
+
+    public static Short shortWrapperField(String value) {
+        return isSet(value) ? Short.valueOf(value) : null;
     }
 
     public static int intField(String value) {
@@ -123,7 +131,7 @@ public class BackUtil {
     }
 
     public static Float floatWrapperField(String value) {
-        return isSet(value) ? Float.valueOf(value) : 0;
+        return isSet(value) ? Float.valueOf(value) : null;
     }
 
     public static float floatField(String value) {
@@ -141,6 +149,10 @@ public class BackUtil {
             return value.charAt(0);
         }
         return 0;
+    }
+
+    public static Character charWrapperField(String value) {
+        return isSet(value) ? Character.valueOf(charField(value)) : null;
     }
 
     public static String stringField(String value) {

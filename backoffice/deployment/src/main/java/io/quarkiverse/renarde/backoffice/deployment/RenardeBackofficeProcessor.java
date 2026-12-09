@@ -611,6 +611,10 @@ public class RenardeBackofficeProcessor {
                         value = m.invokeStaticMethod(
                                 MethodDescriptor.ofMethod(BackUtil.class, "charField", char.class, String.class),
                                 parameterValue);
+                    } else if (field.entityField.descriptor.equals("Ljava/lang/Character;")) {
+                        value = m.invokeStaticMethod(
+                                MethodDescriptor.ofMethod(BackUtil.class, "charWrapperField", Character.class, String.class),
+                                parameterValue);
                     } else {
                         throw new RuntimeException(
                                 "Unknown text field " + field + " descriptor: " + field.entityField.descriptor);
@@ -672,6 +676,14 @@ public class RenardeBackofficeProcessor {
                             parameterValue);
                     value = m.invokeStaticMethod(
                             MethodDescriptor.ofMethod(Boolean.class, "valueOf", Boolean.class, boolean.class), value);
+                } else if (field.entityField.descriptor.equals("Ljava/lang/Byte;")) {
+                    value = m.invokeStaticMethod(
+                            MethodDescriptor.ofMethod(BackUtil.class, "byteWrapperField", Byte.class, String.class),
+                            parameterValue);
+                } else if (field.entityField.descriptor.equals("Ljava/lang/Short;")) {
+                    value = m.invokeStaticMethod(
+                            MethodDescriptor.ofMethod(BackUtil.class, "shortWrapperField", Short.class, String.class),
+                            parameterValue);
                 } else if (field.entityField.descriptor.equals("Ljava/lang/Integer;")) {
                     value = m.invokeStaticMethod(
                             MethodDescriptor.ofMethod(BackUtil.class, "integerWrapperField", Integer.class, String.class),

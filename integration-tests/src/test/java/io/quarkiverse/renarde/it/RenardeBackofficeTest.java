@@ -144,7 +144,12 @@ public class RenardeBackofficeTest {
         Assertions.assertEquals(1, document.select(
                 "input[name='primitiveByte'][type='number'][min=" + Byte.MIN_VALUE + "][max=" + Byte.MAX_VALUE + "][step=1.0]")
                 .size());
+        Assertions.assertEquals(1, document.select(
+                "input[name='wrapperByte'][type='number'][min=" + Byte.MIN_VALUE + "][max=" + Byte.MAX_VALUE + "][step=1.0]")
+                .size());
         Assertions.assertEquals(1, document.select("input[name='primitiveShort'][type='number'][min=" + Short.MIN_VALUE
+                + "][max=" + Short.MAX_VALUE + "][step=1.0]").size());
+        Assertions.assertEquals(1, document.select("input[name='wrapperShort'][type='number'][min=" + Short.MIN_VALUE
                 + "][max=" + Short.MAX_VALUE + "][step=1.0]").size());
         Assertions.assertEquals(1, document.select("input[name='primitiveInt'][type='number'][min=" + Integer.MIN_VALUE
                 + "][max=" + Integer.MAX_VALUE + "][step=1.0]").size());
@@ -162,6 +167,8 @@ public class RenardeBackofficeTest {
         Assertions.assertEquals(1, document.select("input[name='wrapperDouble'][type='number'][step=1.0E-5]").size());
         Assertions.assertEquals(1,
                 document.select("input[name='primitiveChar'][type='text'][minlength=1][maxlength=1]").size());
+        Assertions.assertEquals(1,
+                document.select("input[name='wrapperChar'][type='text'][minlength=1][maxlength=1]").size());
         Assertions.assertEquals(1, document.select("input[name='string']").size());
         Assertions.assertEquals(1, document.select("input[name='requiredString']").size());
         Assertions.assertEquals("This field is required.",
@@ -235,7 +242,9 @@ public class RenardeBackofficeTest {
                 .multiPart("primitiveBoolean", "on")
                 .multiPart("wrapperBoolean", "on")
                 .multiPart("primitiveByte", "1")
+                .multiPart("wrapperByte", "1")
                 .multiPart("primitiveShort", "2")
+                .multiPart("wrapperShort", "2")
                 .multiPart("primitiveInt", "3")
                 .multiPart("wrapperInt", "3")
                 .multiPart("primitiveLong", "4")
@@ -245,6 +254,7 @@ public class RenardeBackofficeTest {
                 .multiPart("primitiveDouble", "6")
                 .multiPart("wrapperDouble", "6")
                 .multiPart("primitiveChar", "a")
+                .multiPart("wrapperChar", "a")
                 .multiPart("string", "aString")
                 .multiPart("requiredString", "aString")
                 .multiPart("lobString", "aString")
@@ -286,7 +296,9 @@ public class RenardeBackofficeTest {
         Assertions.assertEquals(true, entity.primitiveBoolean);
         Assertions.assertEquals(true, entity.wrapperBoolean);
         Assertions.assertEquals(1, entity.primitiveByte);
+        Assertions.assertEquals((byte) 1, entity.wrapperByte);
         Assertions.assertEquals(2, entity.primitiveShort);
+        Assertions.assertEquals((short) 2, entity.wrapperShort);
         Assertions.assertEquals(3, entity.primitiveInt);
         Assertions.assertEquals(3, entity.wrapperInt);
         Assertions.assertEquals(4, entity.primitiveLong);
@@ -296,6 +308,7 @@ public class RenardeBackofficeTest {
         Assertions.assertEquals(6, entity.primitiveDouble);
         Assertions.assertEquals(6, entity.wrapperDouble);
         Assertions.assertEquals('a', entity.primitiveChar);
+        Assertions.assertEquals('a', entity.wrapperChar);
         Assertions.assertEquals(date, entity.date);
         Assertions.assertEquals(localDateTime, entity.localDateTime);
         Assertions.assertEquals(localDateTime.toLocalDate(), entity.localDate);
@@ -624,7 +637,9 @@ public class RenardeBackofficeTest {
         entity.primitiveBoolean = true;
         entity.wrapperBoolean = true;
         entity.primitiveByte = 1;
+        entity.wrapperByte = (byte) 1;
         entity.primitiveShort = 2;
+        entity.wrapperShort = (short) 2;
         entity.primitiveInt = 3;
         entity.wrapperInt = 3;
         entity.primitiveLong = 4;
@@ -634,6 +649,7 @@ public class RenardeBackofficeTest {
         entity.primitiveDouble = 6;
         entity.wrapperDouble = 6D;
         entity.primitiveChar = 'a';
+        entity.wrapperChar = 'a';
         entity.string = "aString";
         entity.lobString = "aString";
         entity.longString1 = "aString";
@@ -691,7 +707,13 @@ public class RenardeBackofficeTest {
                 "input[name='primitiveByte'][type='number'][min=" + Byte.MIN_VALUE + "][max=" + Byte.MAX_VALUE
                         + "][step=1.0][value=1]")
                 .size());
+        Assertions.assertEquals(1, document.select(
+                "input[name='wrapperByte'][type='number'][min=" + Byte.MIN_VALUE + "][max=" + Byte.MAX_VALUE
+                        + "][step=1.0][value=1]")
+                .size());
         Assertions.assertEquals(1, document.select("input[name='primitiveShort'][type='number'][min=" + Short.MIN_VALUE
+                + "][max=" + Short.MAX_VALUE + "][step=1.0][value=2]").size());
+        Assertions.assertEquals(1, document.select("input[name='wrapperShort'][type='number'][min=" + Short.MIN_VALUE
                 + "][max=" + Short.MAX_VALUE + "][step=1.0][value=2]").size());
         Assertions.assertEquals(1, document.select("input[name='primitiveInt'][type='number'][min=" + Integer.MIN_VALUE
                 + "][max=" + Integer.MAX_VALUE + "][step=1.0][value=3]").size());
@@ -715,6 +737,8 @@ public class RenardeBackofficeTest {
                 document.select("input[name='wrapperDouble'][type='number'][step=1.0E-5][value=6.0]").size());
         Assertions.assertEquals(1,
                 document.select("input[name='primitiveChar'][type='text'][minlength=1][maxlength=1][value='a']").size());
+        Assertions.assertEquals(1,
+                document.select("input[name='wrapperChar'][type='text'][minlength=1][maxlength=1][value='a']").size());
         Assertions.assertEquals(1, document.select("input[name='string'][value='aString']").size());
         Assertions.assertEquals(1, document.select("input[name='requiredString'][value='aString']").size());
         Assertions.assertEquals("This field is required.",
@@ -808,7 +832,9 @@ public class RenardeBackofficeTest {
                 // no default value for unchecked
                 //        .multiPart("primitiveBoolean", "")
                 .multiPart("primitiveByte", "11")
+                .multiPart("wrapperByte", "11")
                 .multiPart("primitiveShort", "12")
+                .multiPart("wrapperShort", "12")
                 .multiPart("primitiveInt", "13")
                 .multiPart("wrapperInt", "13")
                 .multiPart("primitiveLong", "14")
@@ -818,6 +844,7 @@ public class RenardeBackofficeTest {
                 .multiPart("primitiveDouble", "16")
                 .multiPart("wrapperDouble", "16")
                 .multiPart("primitiveChar", "b")
+                .multiPart("wrapperChar", "b")
                 .multiPart("string", "otherString")
                 .multiPart("requiredString", "otherString")
                 .multiPart("lobString", "otherString")
@@ -857,7 +884,9 @@ public class RenardeBackofficeTest {
         Assertions.assertEquals(false, entity.primitiveBoolean);
         Assertions.assertEquals(false, entity.wrapperBoolean);
         Assertions.assertEquals(11, entity.primitiveByte);
+        Assertions.assertEquals((byte) 11, entity.wrapperByte);
         Assertions.assertEquals(12, entity.primitiveShort);
+        Assertions.assertEquals((short) 12, entity.wrapperShort);
         Assertions.assertEquals(13, entity.primitiveInt);
         Assertions.assertEquals(13, entity.wrapperInt);
         Assertions.assertEquals(14, entity.primitiveLong);
@@ -867,6 +896,7 @@ public class RenardeBackofficeTest {
         Assertions.assertEquals(16, entity.primitiveDouble);
         Assertions.assertEquals(16, entity.wrapperDouble);
         Assertions.assertEquals('b', entity.primitiveChar);
+        Assertions.assertEquals('b', entity.wrapperChar);
         Assertions.assertEquals(otherDate, entity.date);
         Assertions.assertEquals(otherLocalDateTime, entity.localDateTime);
         Assertions.assertEquals(otherLocalDateTime.toLocalDate(), entity.localDate);

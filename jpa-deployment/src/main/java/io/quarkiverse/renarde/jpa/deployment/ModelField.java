@@ -121,12 +121,14 @@ public class ModelField {
         if (jdbcTypeCode != null
                 && jdbcTypeCode.value().asInt() == SqlTypes.JSON) {
             this.type = Type.JSON;
-        } else if (entityField.descriptor.equals("B")) {
+        } else if (entityField.descriptor.equals("B")
+                || entityField.descriptor.equals("Ljava/lang/Byte;")) {
             this.type = Type.Number;
             min = Byte.MIN_VALUE;
             max = Byte.MAX_VALUE;
             step = 1;
-        } else if (entityField.descriptor.equals("S")) {
+        } else if (entityField.descriptor.equals("S")
+                || entityField.descriptor.equals("Ljava/lang/Short;")) {
             this.type = Type.Number;
             min = Short.MIN_VALUE;
             max = Short.MAX_VALUE;
@@ -143,7 +145,8 @@ public class ModelField {
             min = Long.MIN_VALUE;
             max = Long.MAX_VALUE;
             step = 1;
-        } else if (entityField.descriptor.equals("C")) {
+        } else if (entityField.descriptor.equals("C")
+                || entityField.descriptor.equals("Ljava/lang/Character;")) {
             this.type = Type.Text;
             min = 1;
             max = 1;
