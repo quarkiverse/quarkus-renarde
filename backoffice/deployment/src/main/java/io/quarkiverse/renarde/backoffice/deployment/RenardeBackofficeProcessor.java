@@ -66,7 +66,6 @@ import io.quarkus.gizmo.FieldDescriptor;
 import io.quarkus.gizmo.MethodCreator;
 import io.quarkus.gizmo.MethodDescriptor;
 import io.quarkus.gizmo.ResultHandle;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import io.quarkus.panache.common.deployment.EntityField;
 import io.quarkus.panache.common.deployment.EntityModel;
 import io.quarkus.panache.hibernate.common.deployment.HibernateMetamodelForFieldAccessBuildItem;
@@ -261,7 +260,9 @@ public class RenardeBackofficeProcessor {
                 // instance = template.data("entities", entities);
                 // return instance;
 
-                ResultHandle entities = m.invokeStaticMethod(MethodDescriptor.ofMethod(entityClassName, "listAll", List.class));
+                ResultHandle entities = m.invokeStaticMethod(
+                        MethodDescriptor.ofMethod(BackUtil.class, "listAll", List.class, Class.class),
+                        m.loadClass(entityClassName));
                 if (implementsInterface(entityClass, index, DOTNAME_COMPARABLE)) {
                     m.invokeStaticMethod(MethodDescriptor.ofMethod(Collections.class, "sort", void.class, List.class),
                             entities);
@@ -403,7 +404,7 @@ public class RenardeBackofficeProcessor {
             m.addAnnotation(Transactional.class);
 
             AssignableResultHandle variable = findEntityById(m, controllerClass, entityClass);
-            m.invokeVirtualMethod(MethodDescriptor.ofMethod(entityClass, "delete", void.class), variable);
+            m.invokeStaticMethod(MethodDescriptor.ofMethod(BackUtil.class, "delete", void.class, Object.class), variable);
             ResultHandle message = m.newInstance(MethodDescriptor.ofConstructor(StringBuilder.class, String.class),
                     m.load("Deleted: "));
             message = m.invokeVirtualMethod(
@@ -830,9 +831,9 @@ public class RenardeBackofficeProcessor {
                         AssignableResultHandle otherEntityVar = m.createVariable(relationSignature);
                         ResultHandle id = convertId(loop, field.relationIdFieldClass, next);
                         ResultHandle otherEntity = loop.invokeStaticMethod(
-                                MethodDescriptor.ofMethod(field.relationClass, "findById", PanacheEntityBase.class,
+                                MethodDescriptor.ofMethod(BackUtil.class, "findById", Object.class, Class.class,
                                         Object.class),
-                                id);
+                                loop.loadClass(field.relationClass), id);
                         otherEntity = loop.checkCast(otherEntity, field.relationClass);
                         loop.assign(otherEntityVar, otherEntity);
                         if (inverseField != null) {
@@ -869,9 +870,9 @@ public class RenardeBackofficeProcessor {
                         // Let's assume a Type Type.valueOf(String) method
                         value = convertId(tb, field.relationIdFieldClass, parameterValue);
                         value = tb.invokeStaticMethod(
-                                MethodDescriptor.ofMethod(field.getClassName(), "findById", PanacheEntityBase.class,
+                                MethodDescriptor.ofMethod(BackUtil.class, "findById", Object.class, Class.class,
                                         Object.class),
-                                value);
+                                tb.loadClass(field.getClassName()), value);
                         value = tb.checkCast(value, field.entityField.descriptor);
                         tb.assign(valueVar, value);
                     }
@@ -889,7 +890,8 @@ public class RenardeBackofficeProcessor {
                             field.entityField.descriptor), entityVariable, value);
             }
             if (mode == Mode.CREATE) {
-                m.invokeVirtualMethod(MethodDescriptor.ofMethod(entityClass, "persist", void.class), entityVariable);
+                m.invokeStaticMethod(MethodDescriptor.ofMethod(BackUtil.class, "persist", void.class, Object.class),
+                        entityVariable);
             }
             // flash message
             ResultHandle message = m.newInstance(MethodDescriptor.ofConstructor(StringBuilder.class, String.class),
@@ -1018,7 +1020,8 @@ public class RenardeBackofficeProcessor {
                     || field.type == ModelField.Type.MultiRelation
                     || field.type == ModelField.Type.MultiMultiRelation) {
                 ResultHandle list = m
-                        .invokeStaticMethod(MethodDescriptor.ofMethod(field.relationClass, "listAll", List.class));
+                        .invokeStaticMethod(MethodDescriptor.ofMethod(BackUtil.class, "listAll", List.class, Class.class),
+                                m.loadClass(field.relationClass));
                 data = m.invokeStaticMethod(
                         MethodDescriptor.ofMethod(BackUtil.class, "entityPossibleValues", Map.class, List.class), list);
             } else if (field.type == ModelField.Type.Enum) {
@@ -1078,8 +1081,8 @@ public class RenardeBackofficeProcessor {
 
     private AssignableResultHandle findEntityById(MethodCreator m, String controllerClass, String entityClass) {
         ResultHandle entity = m.invokeStaticMethod(
-                MethodDescriptor.ofMethod(entityClass, "findById", PanacheEntityBase.class, Object.class),
-                m.getMethodParam(0));
+                MethodDescriptor.ofMethod(BackUtil.class, "findById", Object.class, Class.class, Object.class),
+                m.loadClass(entityClass), m.getMethodParam(0));
         String entityTypeDescriptor = "L" + entityClass.replace('.', '/') + ";";
         AssignableResultHandle variable = m.createVariable(entityTypeDescriptor);
         m.assign(variable, m.checkCast(entity, entityTypeDescriptor));
