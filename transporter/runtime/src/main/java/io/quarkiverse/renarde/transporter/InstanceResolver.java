@@ -18,6 +18,10 @@ public class InstanceResolver {
             map = new HashMap<>();
             instances.put(type, map);
         }
+        // ids can be numbers (normalised to Long) or strings
+        if (id instanceof Number number) {
+            id = number.longValue();
+        }
         Object instance = map.get(id);
         if (instance == null) {
             EntityTransporter entityTransporter = Arc.container().instance(EntityTransporter.class).get();
@@ -38,14 +42,14 @@ public class InstanceResolver {
         if (p.currentToken() == JsonToken.VALUE_NULL)
             return null;
         DatabaseTransporter.assertt(p.currentToken() == JsonToken.START_OBJECT);
-        Long id = null;
+        Object id = null;
         String type = null;
 
         String fieldName;
         while ((fieldName = p.nextName()) != null) {
             switch (fieldName) {
                 case "id":
-                    id = p.nextLongValue(0);
+                    id = p.nextToken() == JsonToken.VALUE_STRING ? p.getString() : (Object) p.getLongValue();
                     break;
                 case "_type":
                     type = p.nextStringValue();
