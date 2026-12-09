@@ -49,6 +49,12 @@ import model.OneToOneNotOwningEntity;
 import model.OneToOneOwningEntity;
 import model.RelatedConstraintedEntity;
 
+/**
+ * Backoffice tests running on Hibernate ORM with Panache.
+ * <p>
+ * Keep in sync with {@code RenardeBackofficeDataTest} in the {@code integration-tests-data} module, which is the
+ * same test running on Quarkus Data (a project cannot use both at once). Any change here must be mirrored there.
+ */
 @QuarkusTest
 public class RenardeBackofficeTest {
 
