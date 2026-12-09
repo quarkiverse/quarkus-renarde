@@ -317,13 +317,13 @@ public class RenardeBackofficeTest {
         Assertions.assertTrue(manyToManyOwningIds.contains(entity.manyToManyNotOwning.get(0).id));
         Assertions.assertTrue(manyToManyOwningIds.contains(entity.manyToManyNotOwning.get(1).id));
         Assertions.assertNotNull(entity.sqlBlob);
-        Assertions.assertArrayEquals(entity.sqlBlob.getBytes(0, (int) entity.sqlBlob.length()), LOREM_1500b.getBytes());
+        Assertions.assertArrayEquals(entity.sqlBlob.getBytes(1, (int) entity.sqlBlob.length()), LOREM_1500b.getBytes());
         Assertions.assertNotNull(entity.arrayBlob);
         Assertions.assertArrayEquals(entity.arrayBlob, "array contents".getBytes());
         Assertions.assertNotNull(entity.namedBlob);
         Assertions.assertEquals(entity.namedBlob.name, "named.pdf");
         Assertions.assertEquals(entity.namedBlob.mimeType, "application/pdf");
-        Assertions.assertArrayEquals(entity.namedBlob.contents.getBytes(0, (int) entity.sqlBlob.length()),
+        Assertions.assertArrayEquals(entity.namedBlob.contents.getBytes(1, (int) entity.namedBlob.length()),
                 LOREM_1500b.getBytes());
         Assertions.assertNotNull(entity.jsonRecords);
         Assertions.assertEquals(2, entity.jsonRecords.size());
@@ -890,9 +890,9 @@ public class RenardeBackofficeTest {
         Assertions.assertArrayEquals(entity.arrayBlob, "not touched".getBytes());
         // updated
         Assertions.assertNotNull(entity.sqlBlob);
-        Assertions.assertArrayEquals(entity.sqlBlob.getBytes(0, (int) entity.sqlBlob.length()), LOREM_1500b.getBytes());
+        Assertions.assertArrayEquals(entity.sqlBlob.getBytes(1, (int) entity.sqlBlob.length()), LOREM_1500b.getBytes());
         Assertions.assertNotNull(entity.namedBlob);
-        Assertions.assertArrayEquals(entity.namedBlob.contents.getBytes(0, (int) entity.sqlBlob.length()),
+        Assertions.assertArrayEquals(entity.namedBlob.contents.getBytes(1, (int) entity.namedBlob.length()),
                 LOREM_1500b.getBytes());
         Assertions.assertEquals(entity.namedBlob.name, "named.txt");
         Assertions.assertEquals(entity.namedBlob.mimeType, "text/plain");
