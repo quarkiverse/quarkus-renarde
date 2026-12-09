@@ -4,7 +4,7 @@ import java.util.Date;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
-{#if input.selected-extensions-ga.contains('io.quarkus:quarkus-data-hibernate')}
+{#if input.selected-extensions-ga.contains('io.quarkus:quarkus-data-hibernate') || input.selected-extensions-ga.contains('io.quarkus:quarkus-hibernate-orm-panache')}
 import jakarta.transaction.Transactional;
 {/if}
 
@@ -17,7 +17,7 @@ public class Startup {
     /**
      * This method is executed at the start of your application
      */
-{#if input.selected-extensions-ga.contains('io.quarkus:quarkus-data-hibernate')}
+{#if input.selected-extensions-ga.contains('io.quarkus:quarkus-data-hibernate') || input.selected-extensions-ga.contains('io.quarkus:quarkus-hibernate-orm-panache')}
     @Transactional
 {/if}
     public void start(@Observes StartupEvent evt) {

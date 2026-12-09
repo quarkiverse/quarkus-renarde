@@ -22,7 +22,6 @@ public class RenardeCodestartPanacheTest {
 
     @Test
     void testContent() throws Throwable {
-        // same as without Panache: we only mock the database
         codestartTest.assertThatGeneratedFileMatchSnapshot(Language.JAVA, "src/main/java/rest/Todos.java");
         codestartTest.assertThatGeneratedFileMatchSnapshot(Language.JAVA, "src/main/java/model/Todo.java");
         codestartTest.assertThatGeneratedFileMatchSnapshot(Language.JAVA, "src/main/java/util/Startup.java");
