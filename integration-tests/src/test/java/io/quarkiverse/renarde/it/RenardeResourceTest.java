@@ -1,8 +1,6 @@
 package io.quarkiverse.renarde.it;
 
 import static io.restassured.RestAssured.given;
-import static org.apache.http.client.params.ClientPNames.COOKIE_POLICY;
-import static org.apache.http.client.params.CookiePolicy.BROWSER_COMPATIBILITY;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 
@@ -22,8 +20,6 @@ import io.quarkiverse.renarde.test.DisableCSRFFilter;
 import io.quarkiverse.renarde.util.Flash;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
-import io.restassured.config.HttpClientConfig;
-import io.restassured.config.RestAssuredConfig;
 import io.restassured.matcher.RestAssuredMatchers;
 import io.restassured.response.ValidatableResponse;
 
@@ -212,23 +208,26 @@ public class RenardeResourceTest {
 
     @Test
     public void testRedirectHook() {
-        RestAssuredConfig redirectWithCookiesConfig = RestAssuredConfig.newConfig()
-                .httpClient(HttpClientConfig.httpClientConfig().setParam(COOKIE_POLICY, BROWSER_COMPATIBILITY));
-        given()
-                .config(redirectWithCookiesConfig)
-                .when()
-                .get("/RedirectHook/redirectHookDirect")
-                .then()
-                .statusCode(200)
-                .body(is("OK"));
-
-        given()
-                .config(redirectWithCookiesConfig)
-                .when()
-                .get("/RedirectHook/redirectHookIndirect")
-                .then()
-                .statusCode(200)
-                .body(is("OK"));
+        // the flash cookie set by the beforeRedirect hook must make it to the redirect target
+        for (String endpoint : new String[] { "redirectHookDirect", "redirectHookIndirect" }) {
+            RenardeCookieFilter cookieFilter = new RenardeCookieFilter();
+            String location = given()
+                    .redirects().follow(false)
+                    .filter(cookieFilter)
+                    .when()
+                    .get("/RedirectHook/" + endpoint)
+                    .then()
+                    .statusCode(303)
+                    .extract().header("Location");
+            given()
+                    .redirects().follow(false)
+                    .filter(cookieFilter)
+                    .when()
+                    .get(location)
+                    .then()
+                    .statusCode(200)
+                    .body(is("OK"));
+        }
     }
 
     @Test
