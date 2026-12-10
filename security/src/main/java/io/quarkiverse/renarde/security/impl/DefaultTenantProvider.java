@@ -3,13 +3,15 @@ package io.quarkiverse.renarde.security.impl;
 import java.util.Collections;
 import java.util.Set;
 
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
 import io.quarkiverse.renarde.security.RenardeTenantProvider;
-import io.quarkus.arc.DefaultBean;
 
 @ApplicationScoped
-@DefaultBean
+@Reserve
+@Priority(0)
 public class DefaultTenantProvider implements RenardeTenantProvider {
 
     @Override
