@@ -147,7 +147,6 @@ public class PdfResponseHandler {
 
         Java2DRendererBuilder builder = new Java2DRendererBuilder();
         builder.withHtmlContent(entity, baseURI);
-        builder.useFastMode();
         builder.useEnvironmentFonts(true);
         // Each render would otherwise call Font.createFont() for every @font-face, which registers a new
         // TrueTypeFont in SunFontManager that is never released: that leaks ~5 MB per render. This keeps the fonts

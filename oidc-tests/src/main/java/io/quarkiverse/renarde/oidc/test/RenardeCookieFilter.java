@@ -1,7 +1,6 @@
 package io.quarkiverse.renarde.oidc.test;
 
-import java.net.MalformedURLException;
-import java.net.URL;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -88,14 +87,10 @@ public class RenardeCookieFilter implements Filter {
 
     private CookieOrigin cookieOriginFromUri(String uri) {
 
-        try {
-            URL parsedUrl = new URL(uri);
-            int port = parsedUrl.getPort() != -1 ? parsedUrl.getPort() : 80;
-            return new CookieOrigin(
-                    parsedUrl.getHost(), port, parsedUrl.getPath(), "https".equals(parsedUrl.getProtocol()));
-        } catch (MalformedURLException e) {
-            throw new IllegalArgumentException(e);
-        }
+        URI parsedUri = URI.create(uri);
+        int port = parsedUri.getPort() != -1 ? parsedUri.getPort() : 80;
+        return new CookieOrigin(
+                parsedUri.getHost(), port, parsedUri.getPath(), "https".equals(parsedUri.getScheme()));
     }
 
     public CookieStore getCookieStore() {

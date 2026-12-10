@@ -34,7 +34,7 @@ import org.eclipse.microprofile.config.Config;
 import org.eclipse.microprofile.config.ConfigProvider;
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.AnnotationTarget;
-import org.jboss.jandex.AnnotationTarget.Kind;
+import org.jboss.jandex.AnnotationTransformation;
 import org.jboss.jandex.AnnotationValue;
 import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.DotName;
@@ -43,9 +43,6 @@ import org.jboss.jandex.MethodInfo;
 import org.jboss.jandex.Type;
 import org.jboss.logging.Logger;
 import org.jboss.resteasy.reactive.common.processor.ResteasyReactiveDotNames;
-import org.jboss.resteasy.reactive.common.processor.transformation.AnnotationsTransformer;
-import org.jboss.resteasy.reactive.common.processor.transformation.AnnotationsTransformer.TransformationContext;
-import org.jboss.resteasy.reactive.common.processor.transformation.Transformation;
 import org.jboss.resteasy.reactive.common.util.URLUtils;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 
@@ -340,7 +337,7 @@ public class RenardeProcessor {
             BuildProducer<GeneratedBeanBuildItem> generatedBeans) {
         Set<ClassInfo> users = new HashSet<>(indexBuildItem.getIndex().getAllKnownImplementors(DOTNAME_USER));
         // not sure why I need to do this, but if I don't, I get zero user implementors
-        users.addAll(indexBuildItem.getIndex().getAllKnownImplementors(DOTNAME_USER_WITH_PASSWORD));
+        users.addAll(indexBuildItem.getIndex().getAllKnownImplementations(DOTNAME_USER_WITH_PASSWORD));
         if (users.isEmpty())
             return;
         if (users.size() > 2) {
@@ -433,10 +430,9 @@ public class RenardeProcessor {
         }
         generateRouterInit(generatedBeans, methodsByClass);
         annotationTransformerBuildItems.produce(new AnnotationsTransformerBuildItem(
-                AnnotationsTransformer.builder().appliesTo(Kind.METHOD)
-                        .transform(ti -> transformControllerMethod(ti, controllers))));
+                AnnotationTransformation.forMethods().transform(ti -> transformControllerMethod(ti, controllers))));
         annotationTransformerBuildItems.produce(new AnnotationsTransformerBuildItem(
-                AnnotationsTransformer.builder().appliesTo(Kind.CLASS).transform(ti -> transformController(ti, controllers))));
+                AnnotationTransformation.forClasses().transform(ti -> transformController(ti, controllers))));
 
         autoAddScopeBuildItems.produce(AutoAddScopeBuildItem.builder()
                 .defaultScope(BuiltinScope.REQUEST)
@@ -450,24 +446,18 @@ public class RenardeProcessor {
                 }).build());
 
         arcTransformers.produce(new io.quarkus.arc.deployment.AnnotationsTransformerBuildItem(
-                new io.quarkus.arc.processor.AnnotationsTransformer() {
-                    @Override
-                    public void transform(TransformationContext transformationContext) {
-                        if (transformationContext.isMethod()) {
-                            MethodInfo method = transformationContext.getTarget().asMethod();
-                            if (controllers.contains(method.declaringClass().name())
-                                    && !method.hasAnnotation(DOTNAME_TRANSACTIONAL)
-                                    && !isAsync(method.returnType())
-                                    && (method.hasAnnotation(ResteasyReactiveDotNames.POST)
-                                            || method.hasAnnotation(ResteasyReactiveDotNames.PUT)
-                                            || method.hasAnnotation(ResteasyReactiveDotNames.DELETE)
-                                            || method.hasAnnotation(ResteasyReactiveDotNames.PATCH))) {
-                                transformationContext.transform().add(DOTNAME_TRANSACTIONAL)
-                                        .done();
-                            }
-                        }
+                AnnotationTransformation.forMethods().transform(context -> {
+                    MethodInfo method = context.declaration().asMethod();
+                    if (controllers.contains(method.declaringClass().name())
+                            && !method.hasAnnotation(DOTNAME_TRANSACTIONAL)
+                            && !isAsync(method.returnType())
+                            && (method.hasAnnotation(ResteasyReactiveDotNames.POST)
+                                    || method.hasAnnotation(ResteasyReactiveDotNames.PUT)
+                                    || method.hasAnnotation(ResteasyReactiveDotNames.DELETE)
+                                    || method.hasAnnotation(ResteasyReactiveDotNames.PATCH))) {
+                        context.add(AnnotationInstance.builder(DOTNAME_TRANSACTIONAL).build());
                     }
-                }));
+                })));
 
         // Make sure the @Blocking annotation checker sees our endpoints, because it's not using the annotation transformer
         executionModelAnnotationsAllowedBuildItems
@@ -650,23 +640,21 @@ public class RenardeProcessor {
                 && !method.hasDeclaredAnnotation(ServerExceptionMapper.class);
     }
 
-    private void transformController(TransformationContext ti, Set<DotName> controllers) {
-        ClassInfo klass = ti.getTarget().asClass();
+    private void transformController(AnnotationTransformation.TransformationContext ti, Set<DotName> controllers) {
+        ClassInfo klass = ti.declaration().asClass();
         if (controllers.contains(klass.name()) && !Modifier.isAbstract(klass.flags())) {
             /*
              * Note that we can't change the class @Path annotation, since RR doesn't use AnnotationTransformer for class path
              * scanning.
              */
             if (klass.declaredAnnotation(ResteasyReactiveDotNames.PATH) == null) {
-                ti.transform()
-                        .add(ResteasyReactiveDotNames.PATH, AnnotationValue.createStringValue("value", ""))
-                        .done();
+                ti.add(AnnotationInstance.builder(ResteasyReactiveDotNames.PATH).value("").build());
             }
         }
     }
 
-    private void transformControllerMethod(TransformationContext ti, Set<DotName> controllers) {
-        MethodInfo method = ti.getTarget().asMethod();
+    private void transformControllerMethod(AnnotationTransformation.TransformationContext ti, Set<DotName> controllers) {
+        MethodInfo method = ti.declaration().asMethod();
         if (!isControllerMethod(method)) {
             return;
         }
@@ -710,12 +698,10 @@ public class RenardeProcessor {
             }
 
             if (setMethodPath) {
-                Transformation transform = ti.transform();
                 if (methodPath != null) {
-                    transform.remove(ai -> ai.name().equals(ResteasyReactiveDotNames.PATH));
+                    ti.remove(ai -> ai.name().equals(ResteasyReactiveDotNames.PATH));
                 }
-                transform.add(ResteasyReactiveDotNames.PATH, AnnotationValue.createStringValue("value", methodPathValue));
-                transform.done();
+                ti.add(AnnotationInstance.builder(ResteasyReactiveDotNames.PATH).value(methodPathValue).build());
             }
 
             // FIXME: doesn't work for custom Http methods, whatever
@@ -726,7 +712,7 @@ public class RenardeProcessor {
                     && !method.hasAnnotation(ResteasyReactiveDotNames.OPTIONS)
                     && !method.hasAnnotation(ResteasyReactiveDotNames.DELETE)
                     && !method.hasAnnotation(ResteasyReactiveDotNames.PATCH)) {
-                ti.transform().add(ResteasyReactiveDotNames.GET).done();
+                ti.add(AnnotationInstance.builder(ResteasyReactiveDotNames.GET).build());
             }
         }
     }
@@ -758,7 +744,7 @@ public class RenardeProcessor {
             BuildProducer<BuildTimeConditionBuildItem> buildTimeConditionBuildItems) {
         // we can't support this controller unless we have an implementation of RenardeUserWithPassword
         // but we also disable this if the user has his own @LoginPage, because it's redundant
-        if (indexBuildItem.getIndex().getAllKnownImplementors(DOTNAME_USER_WITH_PASSWORD).isEmpty()
+        if (indexBuildItem.getIndex().getAllKnownImplementations(DOTNAME_USER_WITH_PASSWORD).isEmpty()
                 // There is always 1 in DOTNAME_RENARDE_FORM_LOGIN_CONTROLLER, which we ignore if the user has another one
                 || indexBuildItem.getIndex().getAnnotations(DOTNAME_LOGIN_PAGE).size() > 1) {
             // for Renarde
@@ -844,7 +830,7 @@ public class RenardeProcessor {
 
         Map<String, Path> languageToPath = new HashMap<>();
 
-        for (ApplicationArchive archive : applicationArchivesBuildItem.getAllApplicationArchives()) {
+        for (ApplicationArchive archive : applicationArchivesBuildItem.getAllArchives()) {
             archive.accept(tree -> {
                 for (Path root : tree.getRoots()) {
                     try (Stream<Path> files = Files.list(root)) {

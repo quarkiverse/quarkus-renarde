@@ -22,6 +22,7 @@ import jakarta.ws.rs.core.MediaType;
 
 import org.hamcrest.Matcher;
 import org.hamcrest.Matchers;
+import org.hibernate.Hibernate;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
@@ -675,7 +676,7 @@ public class RenardeBackofficeTest {
         entity.manyToManyNotOwning.add(manyToManyOwning.get(0));
         entity.manyToManyNotOwning.add(manyToManyOwning.get(1));
         entity.arrayBlob = "not touched".getBytes();
-        entity.sqlBlob = Panache.getSession().getLobHelper().createBlob("to update".getBytes());
+        entity.sqlBlob = Hibernate.getLobHelper().createBlob("to update".getBytes());
         entity.namedBlob = new NamedBlob("named.pdf", "application/pdf", "to update as well".getBytes());
         entity.jsonRecords = Arrays.asList(new ExampleEntity.JsonRecord(ExampleEnum.A, 2));
         // oneToMany is not owning

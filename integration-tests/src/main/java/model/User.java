@@ -28,7 +28,7 @@ public class User extends PanacheEntity implements RenardeUserWithPassword {
     public void persist() {
         if (needsHashing) {
             needsHashing = false;
-            password = BcryptUtil.bcryptHash(password);
+            password = BcryptUtil.bcryptHash(password.toCharArray());
         }
         super.persist();
     }
