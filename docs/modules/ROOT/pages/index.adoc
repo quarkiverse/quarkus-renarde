@@ -9,7 +9,8 @@ include::./includes/attributes.adoc[]
 image::renarde.svg[alt=Renarde,width=100,float="right"]
 
 Renarde image:renarde-head.svg[width=15em] is a server-side Web Framework based on Quarkus, {quarkus-guides-url}/qute-reference[Qute],
-{quarkus-guides-url}/hibernate-orm-panache[Hibernate] and {quarkus-guides-url}/rest[Quarkus REST].
+Hibernate ORM (with {quarkus-guides-url}/hibernate-orm-panache[Panache] or {quarkus-guides-url}/quarkus-data-hibernate[Quarkus Data])
+and {quarkus-guides-url}/rest[Quarkus REST].
 
 
 [source,xml,subs=attributes+]
@@ -21,6 +22,11 @@ Renarde image:renarde-head.svg[width=15em] is a server-side Web Framework based 
 </dependency>
 ----
 --
+
+TIP: If you generate your project with the Renarde codestart (for example on https://code.quarkus.io or with
+`quarkus create app`), the sample `Todo` entity adapts to the persistence extension you also select: it is a Panache entity
+if you select Hibernate ORM with Panache, and a Quarkus Data entity if you select Quarkus Data. Without either, it is a simple
+in-memory mock.
 
 == First: an example
 
