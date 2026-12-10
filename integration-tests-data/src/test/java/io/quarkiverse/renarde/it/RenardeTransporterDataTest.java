@@ -67,7 +67,9 @@ public class RenardeTransporterDataTest {
             example.primitiveBoolean = true;
             example.wrapperBoolean = Boolean.TRUE;
             example.primitiveByte = (byte) -12;
+            example.wrapperByte = (byte) 7;
             example.primitiveShort = (short) 1234;
+            example.wrapperShort = (short) 4321;
             example.primitiveInt = 123456;
             example.wrapperInt = 654321;
             example.primitiveLong = 12345678901L;
@@ -77,6 +79,7 @@ public class RenardeTransporterDataTest {
             example.primitiveDouble = 3.25;
             example.wrapperDouble = 4.75;
             example.primitiveChar = 'x';
+            example.wrapperChar = 'y';
             example.enumeration = ExampleEnum.B;
             example.date = new Date(1700000000123L);
             example.localDate = LocalDate.of(2023, 11, 14);
@@ -137,7 +140,9 @@ public class RenardeTransporterDataTest {
             Assertions.assertEquals(example.primitiveBoolean, importedExample.primitiveBoolean);
             Assertions.assertEquals(example.wrapperBoolean, importedExample.wrapperBoolean);
             Assertions.assertEquals(example.primitiveByte, importedExample.primitiveByte);
+            Assertions.assertEquals(example.wrapperByte, importedExample.wrapperByte);
             Assertions.assertEquals(example.primitiveShort, importedExample.primitiveShort);
+            Assertions.assertEquals(example.wrapperShort, importedExample.wrapperShort);
             Assertions.assertEquals(example.primitiveInt, importedExample.primitiveInt);
             Assertions.assertEquals(example.wrapperInt, importedExample.wrapperInt);
             Assertions.assertEquals(example.primitiveLong, importedExample.primitiveLong);
@@ -147,6 +152,7 @@ public class RenardeTransporterDataTest {
             Assertions.assertEquals(example.primitiveDouble, importedExample.primitiveDouble);
             Assertions.assertEquals(example.wrapperDouble, importedExample.wrapperDouble);
             Assertions.assertEquals(example.primitiveChar, importedExample.primitiveChar);
+            Assertions.assertEquals(example.wrapperChar, importedExample.wrapperChar);
             Assertions.assertEquals(example.enumeration, importedExample.enumeration);
             Assertions.assertEquals(example.date, importedExample.date);
             Assertions.assertEquals(example.localDate, importedExample.localDate);
@@ -207,6 +213,9 @@ public class RenardeTransporterDataTest {
         ExampleEntity importedExample = (ExampleEntity) imported.get(ExampleEntity.class).get(0);
         Assertions.assertEquals(42L, importedExample.id);
         Assertions.assertNull(importedExample.string);
+        Assertions.assertNull(importedExample.wrapperByte);
+        Assertions.assertNull(importedExample.wrapperShort);
+        Assertions.assertNull(importedExample.wrapperChar);
         Assertions.assertNull(importedExample.wrapperInt);
         Assertions.assertNull(importedExample.wrapperFloat);
         Assertions.assertNull(importedExample.date);

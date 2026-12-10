@@ -35,7 +35,9 @@ public class ExampleEntity extends ManagedEntity {
     public boolean primitiveBoolean;
     public Boolean wrapperBoolean;
     public byte primitiveByte;
+    public Byte wrapperByte;
     public short primitiveShort;
+    public Short wrapperShort;
     public int primitiveInt;
     public Integer wrapperInt;
     public long primitiveLong;
@@ -45,6 +47,7 @@ public class ExampleEntity extends ManagedEntity {
     public double primitiveDouble;
     public Double wrapperDouble;
     public char primitiveChar;
+    public Character wrapperChar;
     @Enumerated
     public ExampleEnum enumeration;
     public Date date;
