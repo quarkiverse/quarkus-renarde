@@ -1,18 +1,25 @@
 package io.quarkiverse.renarde.impl;
 
-import io.quarkus.arc.runtime.BeanContainer;
-import io.quarkus.runtime.annotations.Recorder;
+import java.util.Map;
 
-@Recorder
+import io.quarkus.arc.runtime.BeanContainer;
+
+/**
+ * Static helpers called by the services registered in the deployment module. This is not a recorder any more,
+ * but it has to live in the runtime module, and be public, because services run from generated code.
+ */
 public class RenardeRecorder {
 
-    public void configureLoginPage(BeanContainer beanContainer, String uri) {
+    private RenardeRecorder() {
+    }
+
+    public static void configureLoginPage(BeanContainer beanContainer, String uri) {
         RenardeConfigBean config = beanContainer.beanInstance(RenardeConfigBean.class);
         config.setLoginPage(uri);
     }
 
-    public void addLanguageBundle(BeanContainer beanContainer, String language, String bundlePath) {
+    public static void addLanguageBundles(BeanContainer beanContainer, Map<String, String> languageToBundlePath) {
         RenardeConfigBean config = beanContainer.beanInstance(RenardeConfigBean.class);
-        config.addLanguageBundle(language, bundlePath);
+        languageToBundlePath.forEach(config::addLanguageBundle);
     }
 }

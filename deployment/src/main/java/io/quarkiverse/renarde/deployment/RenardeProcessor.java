@@ -74,22 +74,22 @@ import io.quarkus.arc.Unremovable;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.AutoAddScopeBuildItem;
 import io.quarkus.arc.deployment.AutoAddScopeBuildItem.MatchPredicate;
-import io.quarkus.arc.deployment.BeanContainerBuildItem;
 import io.quarkus.arc.deployment.BuildTimeConditionBuildItem;
 import io.quarkus.arc.deployment.ExcludedTypeBuildItem;
 import io.quarkus.arc.deployment.GeneratedBeanBuildItem;
 import io.quarkus.arc.deployment.GeneratedBeanGizmoAdaptor;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
 import io.quarkus.arc.processor.BuiltinScope;
+import io.quarkus.arc.runtime.BeanContainer;
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.ApplicationArchive;
 import io.quarkus.deployment.Capabilities;
 import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.IsLocalDevelopment;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.AdditionalIndexedClassesBuildItem;
 import io.quarkus.deployment.builditem.ApplicationArchivesBuildItem;
 import io.quarkus.deployment.builditem.ApplicationClassPredicateBuildItem;
@@ -774,10 +774,8 @@ public class RenardeProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
-    void configureLoginPage(RenardeRecorder recorder,
+    void configureLoginPage(ServiceRegistrar serviceRegistrar,
             LoginPageBuildItem loginPageBuildItem,
-            BeanContainerBuildItem beanContainerBuildItem,
             HttpRootPathBuildItem httpRootPath) {
         String loginPage;
         if (loginPageBuildItem != null) {
@@ -806,8 +804,11 @@ public class RenardeProcessor {
                 loginPage = "/";
             }
         }
-        loginPage = prependRootPath(httpRootPath.getRootPath(), loginPage);
-        recorder.configureLoginPage(beanContainerBuildItem.getValue(), loginPage);
+        String loginPageUri = prependRootPath(httpRootPath.getRootPath(), loginPage);
+        serviceRegistrar.forService("io.quarkiverse.renarde.login-page")
+                .atPhase(Phase.STATIC_INIT)
+                .require(BeanContainer.class)
+                .onStart((ctx, beanContainer) -> RenardeRecorder.configureLoginPage(beanContainer, loginPageUri));
     }
 
     /**
@@ -835,9 +836,7 @@ public class RenardeProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
-    void findMessageFiles(RenardeRecorder recorder,
-            BeanContainerBuildItem beanContainerBuildItem,
+    void findMessageFiles(ServiceRegistrar serviceRegistrar,
             ApplicationArchivesBuildItem applicationArchivesBuildItem,
             LocalesBuildTimeConfig locales,
             BuildProducer<NativeImageResourceBuildItem> nativeImageResources,
@@ -883,8 +882,16 @@ public class RenardeProcessor {
             nativeImageResources.produce(new NativeImageResourceBuildItem(messageFileName.toString()));
         }
 
-        for (Entry<String, Path> entry : languageToPath.entrySet()) {
-            recorder.addLanguageBundle(beanContainerBuildItem.getValue(), entry.getKey(), entry.getValue().toString());
+        if (!languageToPath.isEmpty()) {
+            Map<String, String> languageToBundlePath = new HashMap<>();
+            for (Entry<String, Path> entry : languageToPath.entrySet()) {
+                languageToBundlePath.put(entry.getKey(), entry.getValue().toString());
+            }
+            Map<String, String> capturedBundles = Map.copyOf(languageToBundlePath);
+            serviceRegistrar.forService("io.quarkiverse.renarde.language-bundles")
+                    .atPhase(Phase.STATIC_INIT)
+                    .require(BeanContainer.class)
+                    .onStart((ctx, beanContainer) -> RenardeRecorder.addLanguageBundles(beanContainer, capturedBundles));
         }
 
         for (Locale locale : locales.locales()) {
