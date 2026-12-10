@@ -4,6 +4,9 @@ import java.util.Date;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
+{#if input.selected-extensions-ga.contains('io.quarkus:quarkus-data-hibernate') || input.selected-extensions-ga.contains('io.quarkus:quarkus-hibernate-orm-panache')}
+import jakarta.transaction.Transactional;
+{/if}
 
 import io.quarkus.runtime.LaunchMode;
 import io.quarkus.runtime.StartupEvent;
@@ -14,6 +17,9 @@ public class Startup {
     /**
      * This method is executed at the start of your application
      */
+{#if input.selected-extensions-ga.contains('io.quarkus:quarkus-data-hibernate') || input.selected-extensions-ga.contains('io.quarkus:quarkus-hibernate-orm-panache')}
+    @Transactional
+{/if}
     public void start(@Observes StartupEvent evt) {
         // in DEV mode we seed some data
         if(LaunchMode.current() == LaunchMode.DEVELOPMENT) {

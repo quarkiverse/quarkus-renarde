@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-public class Todo /* extends PanacheEntity */ {
+public class Todo {
 
     public String task;
     public Date completed;
     
-    // Mocking of existing data, this would normally be in your DB and go via Hibernate/Panache
+    // Mocking of existing data, this would normally be in your DB and go via Hibernate
     private static final List<Todo> all = new ArrayList<>();
     
     public static List<Todo> listAll(){
