@@ -24,13 +24,14 @@ the form element manually:
 <input type="hidden" name="{inject:csrf.parameterName}" value="{inject:csrf.token}"/>
 ----
 
+[#tests_when_using_csrf]
 === Tests when using CSRF
 
 When writing tests, if you are using {quarkus-guides-url}/getting-started-testing[`@QuarkusTest`] and
 https://rest-assured.io/[`RestAssured`] to test endpoints secured with CSRF protection,
 you will need to make sure you obtain and pass the appropriate CSRF token to your `POST` (and similar) endpoints.
 
-There are two ways to deal with this.
+There are two ways to deal with this. Also see xref:advanced.adoc#keeping-cookies-in-your-tests[Keeping cookies in your tests].
 
 === The easy way
 
@@ -1347,6 +1348,7 @@ quarkus.oidc.twitter.client-id=<Client ID>
 quarkus.oidc.twitter.credentials.secret=<Client Secret>
 ----
 
+[#testing_oidc_providers]
 === Testing OIDC providers
 
 As soon as you integrate OIDC providers in your application, testing them becomes problematic,
@@ -1460,3 +1462,5 @@ properties:
 |`twitter@example.com`
 
 |===
+
+Your tests will need to keep the cookies they receive: see xref:advanced.adoc#keeping-cookies-in-your-tests[Keeping cookies in your tests].

@@ -1183,3 +1183,57 @@ needs them to be Hibernate ORM entities. The example above uses `PanacheEntity`,
 
 And voilà! Your data is trivally transported from one server to another, using JSON, in a format
 you don't care about ♥.
+
+[#testing]
+== Testing
+
+You can test your Renarde application like any other Quarkus application, using
+{quarkus-guides-url}/getting-started-testing[`@QuarkusTest`] and https://rest-assured.io/[`RestAssured`].
+
+See also xref:security.adoc#tests_when_using_csrf[testing endpoints protected by CSRF] and
+xref:security.adoc#testing_oidc_providers[testing OIDC providers].
+
+[#keeping-cookies-in-your-tests]
+=== Keeping cookies in your tests
+
+Logging in, CSRF protection and the Flash scope are all cookie-based in Renarde. Your `RestAssured` tests therefore
+need to keep the cookies they receive and send them back on the next request.
+
+Use the `io.restassured.filter.cookie.CookieFilter` that comes with `RestAssured` for this: it records the cookies
+of each response and sends them back on every request you give it to:
+
+[source,java]
+----
+CookieFilter cookieFilter = new CookieFilter();
+
+given()
+  .filter(cookieFilter)
+  .formParam("username", "FroMage")
+  .formParam("password", "1q2w3e")
+  .post("/_renarde/security/login");
+
+// logged in
+given()
+  .filter(cookieFilter)
+  .get("/SecureController/hello")
+  .then()
+  .statusCode(200);
+----
+
+A filter only sees the requests you make yourself, not the redirects that `RestAssured` follows
+for you, so cookies set by a redirect response are lost. Either turn off redirects with `.redirects().follow(false)`
+and follow them yourself, or ask `RestAssured` to keep the cookies of followed redirects:
+
+[source,java]
+----
+given()
+  .config(RestAssuredConfig.config()
+    .httpClient(HttpClientConfig.httpClientConfig().keepResponseCookies(true)))
+  .get("/RedirectingEndpoint")
+  .then()
+  .statusCode(200);
+----
+
+NOTE: The `io.quarkiverse.renarde.oidc.test.RenardeCookieFilter` class that used to be shipped by the `quarkus-renarde-oidc-tests` module
+is deprecated for removal: replace `new RenardeCookieFilter()` with `new CookieFilter()`. It has the same
+`getCookieStore()` method.
