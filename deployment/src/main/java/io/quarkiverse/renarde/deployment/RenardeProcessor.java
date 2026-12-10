@@ -337,7 +337,7 @@ public class RenardeProcessor {
             BuildProducer<GeneratedBeanBuildItem> generatedBeans) {
         Set<ClassInfo> users = new HashSet<>(indexBuildItem.getIndex().getAllKnownImplementors(DOTNAME_USER));
         // not sure why I need to do this, but if I don't, I get zero user implementors
-        users.addAll(indexBuildItem.getIndex().getAllKnownImplementors(DOTNAME_USER_WITH_PASSWORD));
+        users.addAll(indexBuildItem.getIndex().getAllKnownImplementations(DOTNAME_USER_WITH_PASSWORD));
         if (users.isEmpty())
             return;
         if (users.size() > 2) {
@@ -744,7 +744,7 @@ public class RenardeProcessor {
             BuildProducer<BuildTimeConditionBuildItem> buildTimeConditionBuildItems) {
         // we can't support this controller unless we have an implementation of RenardeUserWithPassword
         // but we also disable this if the user has his own @LoginPage, because it's redundant
-        if (indexBuildItem.getIndex().getAllKnownImplementors(DOTNAME_USER_WITH_PASSWORD).isEmpty()
+        if (indexBuildItem.getIndex().getAllKnownImplementations(DOTNAME_USER_WITH_PASSWORD).isEmpty()
                 // There is always 1 in DOTNAME_RENARDE_FORM_LOGIN_CONTROLLER, which we ignore if the user has another one
                 || indexBuildItem.getIndex().getAnnotations(DOTNAME_LOGIN_PAGE).size() > 1) {
             // for Renarde
@@ -830,7 +830,7 @@ public class RenardeProcessor {
 
         Map<String, Path> languageToPath = new HashMap<>();
 
-        for (ApplicationArchive archive : applicationArchivesBuildItem.getAllApplicationArchives()) {
+        for (ApplicationArchive archive : applicationArchivesBuildItem.getAllArchives()) {
             archive.accept(tree -> {
                 for (Path root : tree.getRoots()) {
                     try (Stream<Path> files = Files.list(root)) {

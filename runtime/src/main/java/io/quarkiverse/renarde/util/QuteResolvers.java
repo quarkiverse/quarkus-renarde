@@ -164,7 +164,7 @@ public class QuteResolvers {
                 unis.add(uni);
             }
             return Uni.combine().all().unis(unis)
-                    .collectFailures().combinedWith(paramValues -> mapper.apply(ctx, paramValues))
+                    .collectFailures().with(paramValues -> mapper.apply(ctx, paramValues))
                     .convert().toCompletionStage();
         }
     }
