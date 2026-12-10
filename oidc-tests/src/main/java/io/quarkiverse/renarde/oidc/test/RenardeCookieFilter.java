@@ -20,7 +20,19 @@ import io.restassured.response.Response;
 import io.restassured.specification.FilterableRequestSpecification;
 import io.restassured.specification.FilterableResponseSpecification;
 
-// Fix for https://github.com/rest-assured/rest-assured/issues/1430
+/**
+ * A RestAssured filter that keeps the cookies of responses and sends them back on the next requests.
+ * This was a fix for <a href="https://github.com/rest-assured/rest-assured/issues/1430">RestAssured issue 1430</a>.
+ *
+ * @deprecated RestAssured's own {@link io.restassured.filter.cookie.CookieFilter} now does the same
+ *             (including {@link io.restassured.filter.cookie.CookieFilter#getCookieStore()}), so replace
+ *             <code>new RenardeCookieFilter()</code> with <code>new CookieFilter()</code>.
+ *             Like this filter, it only sees the requests you make yourself: to also keep the cookies set by
+ *             redirects that RestAssured follows for you, either use <code>.redirects().follow(false)</code> and
+ *             follow them yourself, or configure
+ *             <code>RestAssuredConfig.config().httpClient(HttpClientConfig.httpClientConfig().keepResponseCookies(true))</code>.
+ */
+@Deprecated(since = "4.0.1", forRemoval = true)
 public class RenardeCookieFilter implements Filter {
     private final boolean allowMultipleCookiesWithTheSameName;
     private final CookieSpec cookieSpec;
