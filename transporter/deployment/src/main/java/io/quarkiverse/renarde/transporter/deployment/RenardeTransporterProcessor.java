@@ -271,12 +271,19 @@ public class RenardeTransporterProcessor {
                     String methodName = "serialize";
                     switch (modelField.type) {
                         case DateTimeLocal:
+                        case Date:
+                        case Time:
+                        case Timestamp:
                         case Text:
                         case LargeText:
                         case Number:
                         case Binary:
                         case Checkbox:
                             // handled
+                            break;
+                        case JSON:
+                            serializeParamType = Object.class.getName();
+                            methodName = "serializeJson";
                             break;
                         case Enum:
                             serializeParamType = Enum.class.getName();
@@ -372,7 +379,8 @@ public class RenardeTransporterProcessor {
                 for (ModelField modelField : modelFields) {
                     AssignableResultHandle var = m.createVariable(modelField.entityField.descriptor);
                     variables.put(modelField.name, var);
-                    if (modelField.entityField.descriptor.startsWith("L")) {
+                    if (modelField.entityField.descriptor.startsWith("L")
+                            || modelField.entityField.descriptor.startsWith("[")) {
                         m.assign(var, m.loadNull());
                     } else
                         switch (modelField.entityField.descriptor) {
@@ -383,7 +391,7 @@ public class RenardeTransporterProcessor {
                                 m.assign(var, m.load((byte) 0));
                                 break;
                             case "C":
-                                m.assign(var, m.load('A'));
+                                m.assign(var, m.load((char) 0));
                                 break;
                             case "S":
                                 m.assign(var, m.load((short) 0));
@@ -395,7 +403,7 @@ public class RenardeTransporterProcessor {
                                 m.assign(var, m.load(0l));
                                 break;
                             case "F":
-                                m.assign(var, m.load(0.0));
+                                m.assign(var, m.load(0.0f));
                                 break;
                             case "D":
                                 m.assign(var, m.load(0.0d));
@@ -436,10 +444,31 @@ public class RenardeTransporterProcessor {
                             switch (modelField.type) {
                                 case Text:
                                 case LargeText:
-                                    methodName = "deserializeText";
+                                    methodName = modelField.entityField.descriptor.equals("C") ? "deserializeChar"
+                                            : "deserializeText";
+                                    break;
+                                case Date:
+                                    methodName = "deserializeLocalDate";
+                                    break;
+                                case Time:
+                                    methodName = "deserializeLocalTime";
+                                    break;
+                                case Timestamp:
+                                    methodName = "deserializeTimestamp";
+                                    break;
+                                case JSON:
+                                    methodName = "deserializeJson";
+                                    returnDescriptor = "L" + Object.class.getName().replace('.', '/') + ";";
+                                    needsCast = true;
+                                    additionalParameterValue = t.load(modelField.signature != null ? modelField.signature
+                                            : modelField.entityField.descriptor);
+                                    additionalParameterType = String.class;
                                     break;
                                 case DateTimeLocal:
                                     switch (modelField.entityField.descriptor) {
+                                        case "Ljava/time/LocalDateTime;":
+                                            methodName = "deserializeLocalDateTime";
+                                            break;
                                         case "Ljava/util/Date;":
                                             methodName = "deserializeDate";
                                             break;
@@ -454,6 +483,12 @@ public class RenardeTransporterProcessor {
                                     break;
                                 case Number:
                                     switch (modelField.entityField.descriptor) {
+                                        case "B":
+                                            methodName = "deserializeByte";
+                                            break;
+                                        case "Ljava/lang/Byte;":
+                                            methodName = "deserializeBoxedByte";
+                                            break;
                                         case "Ljava/lang/Short;":
                                             methodName = "deserializeBoxedShort";
                                             break;
@@ -511,7 +546,13 @@ public class RenardeTransporterProcessor {
                                     }
                                     break;
                                 case Binary:
-                                    methodName = "deserializeBlob";
+                                    if (modelField.entityField.descriptor.equals("[B")) {
+                                        methodName = "deserializeByteArray";
+                                    } else if (modelField.entityField.descriptor.equals(ModelField.NAMED_BLOB_DESCRIPTOR)) {
+                                        methodName = "deserializeNamedBlob";
+                                    } else {
+                                        methodName = "deserializeBlob";
+                                    }
                                     break;
                                 case MultiRelation:
                                     // this is never owning
@@ -574,6 +615,10 @@ public class RenardeTransporterProcessor {
                         MethodDescriptor.ofMethod(JsonParser.class, "currentToken", JsonToken.class), parserParam);
                 assertt(m.ifReferencesNotEqual(currentToken, m.load(JsonToken.END_OBJECT)));
 
+                // the id field is not always called "id"
+                String idFieldName = modelFields.stream().filter(f -> f.id).map(f -> f.name).findFirst()
+                        .orElseThrow(() -> new RuntimeException("No id field found for " + entityModel.name));
+
                 // Type entity = resolver.resolve(typename, id)
                 AssignableResultHandle entityVar = m.createVariable("L" + entityClassInfo.name().toString('/') + ";");
                 m.assign(entityVar,
@@ -583,7 +628,7 @@ public class RenardeTransporterProcessor {
                                 m.readInstanceField(FieldDescriptor.of(className, "resolver", InstanceResolver.class),
                                         m.getThis()),
                                 m.load(entityModel.name),
-                                variables.get("id")));
+                                variables.get(idFieldName)));
 
                 // entity.field = fieldVar;
                 for (ModelField modelField : modelFields) {

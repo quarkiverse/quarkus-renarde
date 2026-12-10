@@ -31,6 +31,11 @@ import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import io.quarkus.test.QuarkusExtensionTest;
 import io.quarkus.test.common.http.TestHTTPResource;
 
+/**
+ * Basic Database Transporter tests. The full set of supported field types is tested by
+ * {@code RenardeTransporterTest} (Hibernate ORM with Panache) in the {@code integration-tests} module, and
+ * {@code RenardeTransporterDataTest} (Quarkus Data) in the {@code integration-tests-data} module.
+ */
 public class TransporterTest {
 
     private final static String ORDERS = "$['" + Order.class.getName() + "']";
