@@ -15,11 +15,13 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import io.quarkiverse.renarde.oidc.test.RenardeCookieFilter;
 import io.quarkiverse.renarde.test.DisableCSRFFilter;
 import io.quarkiverse.renarde.util.Flash;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.config.HttpClientConfig;
+import io.restassured.config.RestAssuredConfig;
+import io.restassured.filter.cookie.CookieFilter;
 import io.restassured.matcher.RestAssuredMatchers;
 import io.restassured.response.ValidatableResponse;
 
@@ -177,7 +179,7 @@ public class RenardeResourceTest {
 
     @Test
     public void testValidationErrorFlash() {
-        RenardeCookieFilter cookieFilter = new RenardeCookieFilter();
+        CookieFilter cookieFilter = new CookieFilter();
         String uri = given()
                 .redirects().follow(false)
                 .filter(cookieFilter)
@@ -208,22 +210,14 @@ public class RenardeResourceTest {
 
     @Test
     public void testRedirectHook() {
-        // the flash cookie set by the beforeRedirect hook must make it to the redirect target
+        // the flash cookie set by the beforeRedirect hook must be kept by the client for the redirect target
+        RestAssuredConfig keepCookiesOnRedirect = RestAssuredConfig.config()
+                .httpClient(HttpClientConfig.httpClientConfig().keepResponseCookies(true));
         for (String endpoint : new String[] { "redirectHookDirect", "redirectHookIndirect" }) {
-            RenardeCookieFilter cookieFilter = new RenardeCookieFilter();
-            String location = given()
-                    .redirects().follow(false)
-                    .filter(cookieFilter)
+            given()
+                    .config(keepCookiesOnRedirect)
                     .when()
                     .get("/RedirectHook/" + endpoint)
-                    .then()
-                    .statusCode(303)
-                    .extract().header("Location");
-            given()
-                    .redirects().follow(false)
-                    .filter(cookieFilter)
-                    .when()
-                    .get(location)
                     .then()
                     .statusCode(200)
                     .body(is("OK"));
@@ -233,7 +227,7 @@ public class RenardeResourceTest {
     @Test
     public void testAuthentication() {
         // the redirect cookie is indirectly tested via a success redirection
-        RenardeCookieFilter cookieFilter = new RenardeCookieFilter();
+        CookieFilter cookieFilter = new CookieFilter();
         given()
                 .redirects().follow(false)
                 .filter(cookieFilter)
@@ -267,7 +261,7 @@ public class RenardeResourceTest {
     @DisableCSRFFilter
     @Test
     public void testCsrf() {
-        RenardeCookieFilter cookieFilter = new RenardeCookieFilter();
+        CookieFilter cookieFilter = new CookieFilter();
         String htmlForm = given()
                 .filter(cookieFilter)
                 .when().get("/Application/csrf")

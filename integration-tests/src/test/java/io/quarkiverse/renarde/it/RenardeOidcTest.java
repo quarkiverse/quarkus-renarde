@@ -19,9 +19,9 @@ import io.quarkiverse.renarde.oidc.test.MockGoogleOidc;
 import io.quarkiverse.renarde.oidc.test.MockMicrosoftOidc;
 import io.quarkiverse.renarde.oidc.test.MockSpotifyOidc;
 import io.quarkiverse.renarde.oidc.test.MockTwitterOidc;
-import io.quarkiverse.renarde.oidc.test.RenardeCookieFilter;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.filter.cookie.CookieFilter;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.ExtractableResponse;
 import io.restassured.response.Response;
@@ -42,7 +42,7 @@ public class RenardeOidcTest {
 
     private void oidcTest(String provider, String authId, String email, String firstName, String lastName, String userName) {
         String userNameFromView = userName != null ? userName : "";
-        RenardeCookieFilter cookieFilter = new RenardeCookieFilter();
+        CookieFilter cookieFilter = new CookieFilter();
         ValidatableResponse response = follow("/_renarde/security/login-" + provider, cookieFilter);
         response.statusCode(200)
                 .body(containsString("Message: Welcome from OIDC for tenant " + provider + ", authId: " + authId
@@ -94,7 +94,7 @@ public class RenardeOidcTest {
 
     @Test
     public void appleLoginTest() {
-        RenardeCookieFilter cookieFilter = new RenardeCookieFilter();
+        CookieFilter cookieFilter = new CookieFilter();
         ValidatableResponse response = follow("/_renarde/security/login-apple", cookieFilter);
         JsonPath json = response.statusCode(200)
                 .extract().body().jsonPath();
@@ -129,7 +129,7 @@ public class RenardeOidcTest {
         verifyLoggedInAndLogout(cookieFilter, "q_session_apple");
     }
 
-    private void verifyLoggedInAndLogout(RenardeCookieFilter cookieFilter, String cookieName) {
+    private void verifyLoggedInAndLogout(CookieFilter cookieFilter, String cookieName) {
         // can go to protected page
         given()
                 .when()
@@ -167,7 +167,9 @@ public class RenardeOidcTest {
         return null;
     }
 
-    private ValidatableResponse follow(String uri, RenardeCookieFilter cookieFilter) {
+    // We follow redirects by hand because the Apple and Facebook mocks require https redirect URIs, which we must downgrade to
+    // http to reach the test server, and because the cookie filter does not see the cookies of redirects followed by RestAssured
+    private ValidatableResponse follow(String uri, CookieFilter cookieFilter) {
         do {
             // make sure we turn any https into http, because some providers force https
             if (uri.startsWith("https://")) {

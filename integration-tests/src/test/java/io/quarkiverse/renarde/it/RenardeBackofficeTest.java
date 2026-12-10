@@ -31,10 +31,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import io.quarkiverse.renarde.jpa.NamedBlob;
-import io.quarkiverse.renarde.oidc.test.RenardeCookieFilter;
 import io.quarkiverse.renarde.util.JavaExtensions;
 import io.quarkus.hibernate.orm.panache.Panache;
 import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.filter.cookie.CookieFilter;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import model.ConstraintedEntity;
@@ -356,7 +356,7 @@ public class RenardeBackofficeTest {
     @Test
     public void testBackofficeFailedValidation() {
         Assertions.assertEquals(0, ConstraintedEntity.count());
-        RenardeCookieFilter cookieFilter = new RenardeCookieFilter();
+        CookieFilter cookieFilter = new CookieFilter();
 
         // we do the redirect manually because RestAssured does not store cookies during redirects
         given()
