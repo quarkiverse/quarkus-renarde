@@ -1,14 +1,16 @@
 package io.quarkiverse.renarde.security.impl;
 
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
 import io.quarkiverse.renarde.security.RenardeUser;
 import io.quarkiverse.renarde.security.RenardeUserProvider;
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.logging.Log;
 
 @ApplicationScoped
-@DefaultBean
+@Reserve
+@Priority(0)
 public class DefaultUserProvider implements RenardeUserProvider {
 
     @Override
