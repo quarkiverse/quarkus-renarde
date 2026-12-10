@@ -200,7 +200,11 @@ public class ControllerVisitor implements BiFunction<String, ClassVisitor, Class
                          * If we've replaced a virtual call with a static call, we need to remove the extraneous target
                          * instance from the stack, which is sitting behind the call's return value (if any)
                          */
-                        if (!descriptor.endsWith(")V")) {
+                        if (descriptor.endsWith(")J") || descriptor.endsWith(")D")) {
+                            // we have a return value to get around, which takes two slots
+                            super.visitInsn(Opcodes.DUP2_X1); // [null, ret, ret] -> [ret, null, ret]
+                            super.visitInsn(Opcodes.POP2); // [ret, null]
+                        } else if (!descriptor.endsWith(")V")) {
                             // we have a return value to get around
                             super.visitInsn(Opcodes.SWAP); // [null, ret] -> [ret, null]
                         }
