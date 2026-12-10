@@ -36,7 +36,8 @@ public class RenardePdfTest {
         Assertions.assertEquals(150, pointsToMm(mediaBox.getWidth()));
         Assertions.assertEquals(90, pointsToMm(mediaBox.getHeight()));
         PDFTextStripper stripper = new PDFTextStripper();
-        String text = stripper.getText(pdf);
+        // openhtmltopdf 1.1.111+ adds a word separator space at the end of each line, so ignore trailing spaces
+        String text = stripper.getText(pdf).replaceAll("[ \\t]+(\\r?\\n)", "$1");
         Assertions.assertEquals("Some PDF text.\nexternalCSS proof\ninternalCSS proof\n", text);
     }
 
