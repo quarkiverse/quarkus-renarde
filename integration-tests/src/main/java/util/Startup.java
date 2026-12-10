@@ -15,7 +15,7 @@ public class Startup {
         User.deleteAll();
         User user = new User();
         user.username = "FroMage";
-        user.password = BcryptUtil.bcryptHash("1q2w3e");
+        user.password = BcryptUtil.bcryptHash("1q2w3e".toCharArray());
         user.persist();
     }
 }

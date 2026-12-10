@@ -177,7 +177,7 @@ public class LoginControllerLocationCookieDisabledTest {
         @Override
         public RenardeUser findUser(String tenantId, String authId) {
             if (authId.equals("user")) {
-                return new MyUser(authId, BcryptUtil.bcryptHash("secret"));
+                return new MyUser(authId, BcryptUtil.bcryptHash("secret".toCharArray()));
             }
             return null;
         }

@@ -71,7 +71,7 @@ public class RenardeFormLoginController extends Controller {
         }
         if (validationFailed())
             login(redirectQueryParam);
-        if (!BcryptUtil.matches(password, user.password())) {
+        if (!BcryptUtil.matches(password.toCharArray(), user.password())) {
             // invalid credentials, but hide it to not reveal account exists
             validation.addError("username", "Unknown user");
         }

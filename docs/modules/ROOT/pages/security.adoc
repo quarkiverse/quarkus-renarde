@@ -481,7 +481,7 @@ public class Login extends ControllerWithUser<User> {
         }
         User user = User.findRegisteredByUserName(userName);
         if(user == null
-                || !BcryptUtil.matches(password, user.password)) {
+                || !BcryptUtil.matches(password.toCharArray(), user.password)) {
             validation.addError("userName", "Invalid username/pasword");
             prepareForErrorRedirect();
             login();
@@ -573,7 +573,7 @@ public class Login extends ControllerWithUser<User> {
             confirm(confirmationCode);
 
         user.userName = userName;
-        user.password = BcryptUtil.bcryptHash(password);
+        user.password = BcryptUtil.bcryptHash(password.toCharArray());
         user.firstName = firstName;
         user.lastName = lastName;
         user.confirmationCode = null;
@@ -959,7 +959,7 @@ And the corresponding controller:
 
         user.userName = userName;
         if(!user.isOidc()) {
-            user.password = BcryptUtil.bcryptHash(password);
+            user.password = BcryptUtil.bcryptHash(password.toCharArray());
         }
         user.firstName = firstName;
         user.lastName = lastName;

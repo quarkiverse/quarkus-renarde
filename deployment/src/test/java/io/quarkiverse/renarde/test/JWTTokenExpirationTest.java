@@ -155,7 +155,7 @@ public class JWTTokenExpirationTest {
             if (authId.equals("user")) {
                 MyUser user = new MyUser();
                 user.username = authId;
-                user.password = BcryptUtil.bcryptHash("secret");
+                user.password = BcryptUtil.bcryptHash("secret".toCharArray());
                 return user;
             }
             return null;
