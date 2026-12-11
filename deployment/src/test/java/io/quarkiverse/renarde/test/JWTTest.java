@@ -124,6 +124,15 @@ public class JWTTest {
         assertCookieInvalidated(setCookies, "QuarkusUser");
         assertCookieInvalidated(setCookies, "quarkus-redirect-location");
         assertCookieInvalidated(setCookies, "q_session");
+
+        // large OIDC sessions are split in chunks, without any q_session cookie
+        setCookies = logoutWithCookies(Map.of(
+                "q_session_chunk_1", "fake-oidc-session",
+                "q_session_chunk_2", "fake-oidc-session",
+                "q_session_google_chunk_1", "fake-oidc-session")); // not included because no named OIDC tenants
+        assertCookieNames(setCookies, "q_session_chunk_1", "q_session_chunk_2", "_renarde_flash", "csrf-token");
+        assertCookieInvalidated(setCookies, "q_session_chunk_1");
+        assertCookieInvalidated(setCookies, "q_session_chunk_2");
     }
 
     private List<String> logoutWithCookies(Map<String, String> cookies) {
