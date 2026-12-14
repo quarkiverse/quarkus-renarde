@@ -30,6 +30,7 @@ import io.quarkiverse.renarde.util.Flash;
 import io.quarkiverse.renarde.util.RedirectException;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.jwt.build.Jwt;
+import io.vertx.core.http.Cookie;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.http.HttpServerResponse;
 
@@ -155,17 +156,21 @@ public class RenardeSecurity {
     }
 
     public NewCookie[] makeLogoutCookies() {
-        Set<String> tenants = tenantProvider.getTenants();
-        List<NewCookie> cookies = new ArrayList<>(tenants.size() + 1);
+        List<NewCookie> cookies = new ArrayList<>();
         // Default tenant
-        if (request.getCookie(oidcCookie) != null) {
-            cookies.add(invalidateCookie(oidcCookie));
-        }
+        List<String> oidcCookies = new ArrayList<>();
+        oidcCookies.add(oidcCookie);
         // Named tenants
-        for (String tenant : tenants) {
-            String cookieName = oidcCookie + "_" + tenant;
-            if (request.getCookie(cookieName) != null) {
-                cookies.add(invalidateCookie(cookieName));
+        for (String tenant : tenantProvider.getTenants()) {
+            oidcCookies.add(oidcCookie + "_" + tenant);
+        }
+        for (Cookie cookie : request.cookies()) {
+            for (String sessionCookie : oidcCookies) {
+                // OIDC session cookies which are too large are split in chunks, and there is no cookie with the session name
+                if (cookie.getName().equals(sessionCookie) || cookie.getName().startsWith(sessionCookie + "_chunk_")) {
+                    cookies.add(invalidateCookie(cookie.getName()));
+                    break;
+                }
             }
         }
 
